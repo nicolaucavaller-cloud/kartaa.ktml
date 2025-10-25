@@ -1,0 +1,3558 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karta - Carta Interactiva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+        
+        /* ========== CURSOR PERSONALIZADO DEFINITIVO ========== */
+        
+        /* CURSOR BASE - Pollo piloto rojo para todo */
+        * {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%23dc2626" stroke="%23991b1b" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/></g></svg>') 16 16, auto !important;
+        }
+        
+        html, body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%23dc2626" stroke="%23991b1b" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/></g></svg>') 16 16, auto !important;
+        }
+        
+        html {
+            overflow-x: hidden;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;800&display=swap');
+        
+        .font-racing { font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+        .font-main { font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+        
+        * {
+            font-family: 'Rajdhani', sans-serif !important;
+            font-weight: 600 !important;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700 !important;
+        }
+        
+        .font-bold, .font-medium {
+            font-weight: 700 !important;
+        }
+        
+        .racing-gradient {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+        }
+        
+        .checkered-bg {
+            background-image: 
+                linear-gradient(45deg, #f8fafc 25%, transparent 25%), 
+                linear-gradient(-45deg, #f8fafc 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #f8fafc 75%), 
+                linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            opacity: 0.03;
+        }
+        
+        .menu-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%2322c55e" stroke="%2316a34a" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><circle cx="24" cy="8" r="3" fill="%2322c55e" opacity="0.8"/><text x="24" y="11" text-anchor="middle" font-size="6" fill="white">+</text></g></svg>') 16 16, pointer !important;
+            position: relative;
+            overflow: hidden;
+            word-wrap: break-word;
+            hyphens: auto;
+        }
+        
+        .menu-item:hover {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%2322c55e" stroke="%2316a34a" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><circle cx="24" cy="8" r="3" fill="%2322c55e" opacity="0.8"/><text x="24" y="11" text-anchor="middle" font-size="6" fill="white">+</text></g></svg>') 16 16, pointer !important;
+        }
+        
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .menu-item:hover::before {
+            left: 100%;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .menu-item:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        .category-card {
+            transition: all 0.3s ease;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%233b82f6" stroke="%232563eb" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><circle cx="24" cy="8" r="3" fill="%233b82f6" opacity="0.8"/><text x="24" y="11" text-anchor="middle" font-size="6" fill="white">→</text></g></svg>') 16 16, pointer !important;
+            position: relative;
+        }
+        
+        .category-card:hover {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%233b82f6" stroke="%232563eb" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><circle cx="24" cy="8" r="3" fill="%233b82f6" opacity="0.8"/><text x="24" y="11" text-anchor="middle" font-size="6" fill="white">→</text></g></svg>') 16 16, pointer !important;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-4px) scale(1.02);
+        }
+        
+        .featured-item {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+        }
+        
+        .cart-float {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+        
+        .pulse-ring {
+            animation: pulseRing 2s infinite;
+        }
+        
+        @keyframes pulseRing {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        .search-highlight {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+            border: 2px solid #f59e0b !important;
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3) !important;
+        }
+        
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        
+        /* Homogeneous Typography System */
+        
+        /* Main Title - Especialidades de la Casa */
+        .main-title {
+            font-size: 1.75rem !important; /* 28px */
+            line-height: 1.3 !important;
+            font-weight: 700 !important;
+        }
+        
+        /* Section Titles - Pizzas, Barbacoa, etc. */
+        .section-title {
+            font-size: 1.5rem !important; /* 24px */
+            line-height: 1.3 !important;
+            font-weight: 700 !important;
+        }
+        
+        /* Menu Item Names */
+        .menu-item-name {
+            font-size: 1rem !important; /* 16px */
+            line-height: 1.4 !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Menu Item Descriptions */
+        .menu-item-desc {
+            font-size: 0.875rem !important; /* 14px */
+            line-height: 1.4 !important;
+            font-weight: 400 !important;
+        }
+        
+        /* Prices */
+        .price-large {
+            font-size: 1.25rem !important; /* 20px */
+            line-height: 1.2 !important;
+            font-weight: 700 !important;
+        }
+        
+        .price-regular {
+            font-size: 1.125rem !important; /* 18px */
+            line-height: 1.2 !important;
+            font-weight: 700 !important;
+        }
+        
+        /* Category Navigation */
+        .category-nav-text {
+            font-size: 0.875rem !important; /* 14px */
+            line-height: 1.3 !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Subsection Titles */
+        .subsection-title {
+            font-size: 1.125rem !important; /* 18px */
+            line-height: 1.3 !important;
+            font-weight: 700 !important;
+        }
+        
+        /* Small Labels and Tags */
+        .small-label {
+            font-size: 0.75rem !important; /* 12px */
+            line-height: 1.3 !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Contact Section */
+        .contact-main-title {
+            font-size: 1.75rem !important; /* 28px */
+            line-height: 1.3 !important;
+            font-weight: 700 !important;
+        }
+        
+        .contact-card-title {
+            font-size: 1.125rem !important; /* 18px */
+            line-height: 1.3 !important;
+            font-weight: 700 !important;
+        }
+        
+        .contact-card-subtitle {
+            font-size: 0.875rem !important; /* 14px */
+            line-height: 1.4 !important;
+            font-weight: 400 !important;
+        }
+        
+        .contact-info {
+            font-size: 1rem !important; /* 16px */
+            line-height: 1.3 !important;
+            font-weight: 700 !important;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 480px) {
+            /* Extra small mobile (iPhone SE, etc.) - reduce all sizes by 20% */
+            .main-title { font-size: 1.375rem !important; }
+            .section-title { font-size: 1.125rem !important; }
+            .menu-item-name { font-size: 0.8125rem !important; }
+            .menu-item-desc { font-size: 0.6875rem !important; }
+            .price-large { font-size: 1rem !important; }
+            .price-regular { font-size: 0.9375rem !important; }
+            .category-nav-text { font-size: 0.6875rem !important; }
+            .subsection-title { font-size: 0.9375rem !important; }
+            .small-label { font-size: 0.5625rem !important; }
+            .contact-main-title { font-size: 1.375rem !important; }
+            .contact-card-title { font-size: 0.9375rem !important; }
+            .contact-card-subtitle { font-size: 0.6875rem !important; }
+            .contact-info { font-size: 0.8125rem !important; }
+            
+            .section-icon {
+                width: 32px !important;
+                height: 32px !important;
+                margin-right: 8px !important;
+            }
+            
+            .menu-item {
+                padding: 0.625rem !important;
+            }
+        }
+        
+        @media (min-width: 481px) and (max-width: 640px) {
+            /* Small mobile - reduce all sizes by 15% */
+            .main-title { font-size: 1.5rem !important; }
+            .section-title { font-size: 1.25rem !important; }
+            .menu-item-name { font-size: 0.875rem !important; }
+            .menu-item-desc { font-size: 0.75rem !important; }
+            .price-large { font-size: 1.125rem !important; }
+            .price-regular { font-size: 1rem !important; }
+            .category-nav-text { font-size: 0.75rem !important; }
+            .subsection-title { font-size: 1rem !important; }
+            .small-label { font-size: 0.625rem !important; }
+            .contact-main-title { font-size: 1.5rem !important; }
+            .contact-card-title { font-size: 1rem !important; }
+            .contact-card-subtitle { font-size: 0.75rem !important; }
+            .contact-info { font-size: 0.875rem !important; }
+            
+            .section-icon {
+                width: 36px !important;
+                height: 36px !important;
+                margin-right: 10px !important;
+            }
+            
+            .menu-item {
+                padding: 0.75rem !important;
+            }
+        }
+        
+        @media (min-width: 641px) and (max-width: 768px) {
+            /* Large mobile / Small tablet - reduce all sizes by 10% */
+            .main-title { font-size: 1.625rem !important; }
+            .section-title { font-size: 1.375rem !important; }
+            .menu-item-name { font-size: 0.9375rem !important; }
+            .menu-item-desc { font-size: 0.8125rem !important; }
+            .price-large { font-size: 1.1875rem !important; }
+            .price-regular { font-size: 1.0625rem !important; }
+            .category-nav-text { font-size: 0.8125rem !important; }
+            .subsection-title { font-size: 1.0625rem !important; }
+            .small-label { font-size: 0.6875rem !important; }
+            .contact-main-title { font-size: 1.625rem !important; }
+            .contact-card-title { font-size: 1.0625rem !important; }
+            .contact-card-subtitle { font-size: 0.8125rem !important; }
+            .contact-info { font-size: 0.9375rem !important; }
+            
+            .section-icon {
+                width: 40px !important;
+                height: 40px !important;
+                margin-right: 12px !important;
+            }
+            
+            .menu-item {
+                padding: 0.875rem !important;
+            }
+        }
+        
+        @media (min-width: 769px) and (max-width: 1024px) {
+            /* Tablet - reduce all sizes by 5% */
+            .main-title { font-size: 1.6875rem !important; }
+            .section-title { font-size: 1.4375rem !important; }
+            .menu-item-name { font-size: 0.9688rem !important; }
+            .menu-item-desc { font-size: 0.8438rem !important; }
+            .price-large { font-size: 1.2188rem !important; }
+            .price-regular { font-size: 1.0938rem !important; }
+            .category-nav-text { font-size: 0.8438rem !important; }
+            .subsection-title { font-size: 1.0938rem !important; }
+            .small-label { font-size: 0.7188rem !important; }
+            .contact-main-title { font-size: 1.6875rem !important; }
+            .contact-card-title { font-size: 1.0938rem !important; }
+            .contact-card-subtitle { font-size: 0.8438rem !important; }
+            .contact-info { font-size: 0.9688rem !important; }
+            
+            .section-icon {
+                width: 44px !important;
+                height: 44px !important;
+                margin-right: 14px !important;
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            /* Desktop - full sizes as defined above */
+            .section-icon {
+                width: 48px !important;
+                height: 48px !important;
+                margin-right: 16px !important;
+            }
+        }
+        
+        /* Contact Section Animations */
+        .contact-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%23a855f7" stroke="%239333ea" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><circle cx="24" cy="8" r="3" fill="%23a855f7" opacity="0.8"/><text x="24" y="11" text-anchor="middle" font-size="6" fill="white">📞</text></g></svg>') 16 16, pointer !important;
+        }
+        
+        .contact-card:hover {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%23a855f7" stroke="%239333ea" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><circle cx="24" cy="8" r="3" fill="%23a855f7" opacity="0.8"/><text x="24" y="11" text-anchor="middle" font-size="6" fill="white">📞</text></g></svg>') 16 16, pointer !important;
+        }
+        
+        /* Botones interactivos */
+        button, .suggestion-item, a[href] {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%23dc2626" stroke="%23991b1b" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/></g></svg>') 16 16, pointer !important;
+        }
+        
+        button:hover, .suggestion-item:hover, a[href]:hover {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g><rect x="8" y="20" width="16" height="8" rx="2" fill="%23dc2626" stroke="%23991b1b" stroke-width="1"/><rect x="6" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="22" y="26" width="4" height="4" rx="2" fill="%23374151"/><rect x="10" y="22" width="2" height="2" fill="%23fbbf24"/><rect x="20" y="22" width="2" height="2" fill="%23fbbf24"/><ellipse cx="16" cy="14" rx="6" ry="5" fill="%23fbbf24"/><ellipse cx="14" cy="12" rx="1" ry="1" fill="%23000"/><ellipse cx="18" cy="12" rx="1" ry="1" fill="%23000"/><polygon points="16,15 14,17 18,17" fill="%23f97316"/><ellipse cx="16" cy="8" rx="3" ry="2" fill="%23dc2626"/><path d="M13 8 Q11 6 9 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/><path d="M19 8 Q21 6 23 8" stroke="%23dc2626" stroke-width="1.5" fill="none"/></g></svg>') 16 16, pointer !important;
+        }
+        
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+        
+        .contact-card:hover::before {
+            left: 100%;
+        }
+        
+        .contact-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .contact-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .contact-card:hover .contact-icon {
+            transform: scale(1.1) rotate(5deg);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1.1) rotate(5deg); }
+            50% { transform: scale(1.2) rotate(-5deg); }
+        }
+        
+        .contact-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+        }
+        
+        .contact-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .floating-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+            to { box-shadow: 0 0 30px rgba(59, 130, 246, 0.6); }
+        }
+        
+        /* Racing Flags Animation */
+        .racing-flags {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .flag {
+            position: absolute;
+            width: 60px;
+            height: 40px;
+            background: 
+                linear-gradient(0deg, 
+                    #000 0%, #000 25%, 
+                    #fff 25%, #fff 50%, 
+                    #000 50%, #000 75%, 
+                    #fff 75%, #fff 100%
+                ),
+                linear-gradient(90deg, 
+                    #000 0%, #000 25%, 
+                    #fff 25%, #fff 50%, 
+                    #000 50%, #000 75%, 
+                    #fff 75%, #fff 100%
+                );
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            background-blend-mode: difference;
+            transform-origin: left center;
+            animation: wave 2s ease-in-out infinite;
+            opacity: 0.3;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .flag::before {
+            content: '';
+            position: absolute;
+            left: -3px;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: #8B4513;
+            border-radius: 1px;
+        }
+        
+        .flag-1 {
+            top: 10%;
+            right: 15%;
+            animation-delay: 0s;
+            transform: rotate(-15deg);
+        }
+        
+        .flag-2 {
+            top: 25%;
+            left: 10%;
+            animation-delay: -0.5s;
+            transform: rotate(10deg);
+        }
+        
+        .flag-3 {
+            top: 60%;
+            right: 8%;
+            animation-delay: -1s;
+            transform: rotate(-20deg);
+        }
+        
+        .flag-4 {
+            top: 75%;
+            left: 20%;
+            animation-delay: -1.5s;
+            transform: rotate(15deg);
+        }
+        
+        .flag-5 {
+            top: 40%;
+            right: 25%;
+            animation-delay: -0.8s;
+            transform: rotate(-10deg);
+        }
+        
+        @keyframes wave {
+            0%, 100% { 
+                transform: rotate(var(--rotation, 0deg)) scaleX(1);
+            }
+            25% { 
+                transform: rotate(var(--rotation, 0deg)) scaleX(0.9) skewY(2deg);
+            }
+            50% { 
+                transform: rotate(var(--rotation, 0deg)) scaleX(0.95) skewY(-1deg);
+            }
+            75% { 
+                transform: rotate(var(--rotation, 0deg)) scaleX(0.92) skewY(1deg);
+            }
+        }
+        
+        /* Laurel Decorations */
+        .laurel-decoration {
+            position: absolute;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .laurel-left {
+            top: 50%;
+            left: -20px;
+            transform: translateY(-50%) rotate(-15deg);
+            animation: laurel-sway 4s ease-in-out infinite;
+        }
+        
+        .laurel-right {
+            top: 50%;
+            right: -20px;
+            transform: translateY(-50%) rotate(15deg) scaleX(-1);
+            animation: laurel-sway 4s ease-in-out infinite reverse;
+        }
+        
+        .laurel-top {
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%) rotate(0deg);
+            animation: laurel-float 3s ease-in-out infinite;
+        }
+        
+        @keyframes laurel-sway {
+            0%, 100% { transform: translateY(-50%) rotate(var(--base-rotation, 0deg)) translateX(0px); }
+            50% { transform: translateY(-50%) rotate(var(--base-rotation, 0deg)) translateX(5px); }
+        }
+        
+        @keyframes laurel-float {
+            0%, 100% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-8px); }
+        }
+        
+        /* Mobile adjustments for decorations */
+        @media (max-width: 768px) {
+            .flag {
+                width: 40px;
+                height: 26px;
+                background-size: 6px 6px;
+                opacity: 0.1;
+            }
+            
+            .laurel-decoration {
+                opacity: 0.4;
+                transform: scale(0.8);
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 min-h-screen font-main relative"><!-- Checkered Background -->
+  <div class="checkered-bg fixed inset-0 pointer-events-none"></div><!-- Racing Flags Background -->
+  <div class="racing-flags">
+   <div class="flag flag-1" style="--rotation: -15deg;"></div>
+   <div class="flag flag-2" style="--rotation: 10deg;"></div>
+   <div class="flag flag-3" style="--rotation: -20deg;"></div>
+   <div class="flag flag-4" style="--rotation: 15deg;"></div>
+   <div class="flag flag-5" style="--rotation: -10deg;"></div>
+  </div><!-- Share Menu Button -->
+  <div class="fixed bottom-6 left-6 z-50">
+   <div class="relative"><button id="shareMenuButton" onclick="toggleShareMenu()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-3 rounded-full shadow-xl transition-all duration-300 cart-float group">
+     <div class="flex items-center justify-center">
+      <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z" />
+      </svg>
+     </div><!-- Share indicator -->
+     <div class="absolute -top-1 -right-1 bg-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold animate-pulse"><span class="text-xs">📤</span>
+     </div></button> <!-- Share Menu Dropdown -->
+    <div id="shareMenuDropdown" class="absolute bottom-full left-0 mb-4 bg-white border-2 border-gray-200 rounded-2xl shadow-2xl opacity-0 invisible transform translate-y-4 transition-all duration-300 min-w-[280px] overflow-hidden">
+     <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-4 text-center">
+      <h3 class="font-bold text-lg mb-1">Compartir Carta Digital</h3>
+      <p class="text-sm opacity-90">Envía nuestra carta a tus amigos</p>
+     </div>
+     <div class="p-4 space-y-3"><!-- WhatsApp Share --> <button onclick="shareMenuViaWhatsApp()" class="w-full flex items-center p-3 rounded-xl bg-green-50 hover:bg-green-100 transition-colors group">
+       <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+        <svg class="w-6 h-6 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.63z" />
+        </svg>
+       </div>
+       <div class="text-left flex-1">
+        <div class="font-semibold text-gray-800">
+         WhatsApp
+        </div>
+        <div class="text-sm text-gray-600">
+         Enviar por mensaje
+        </div>
+       </div>
+       <div class="text-green-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div></button> <!-- Email Share --> <button onclick="shareMenuViaEmail()" class="w-full flex items-center p-3 rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors group">
+       <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+       </div>
+       <div class="text-left flex-1">
+        <div class="font-semibold text-gray-800">
+         Email
+        </div>
+        <div class="text-sm text-gray-600">
+         Enviar por correo
+        </div>
+       </div>
+       <div class="text-blue-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div></button> <!-- Instagram Share --> <button onclick="shareMenuViaInstagram()" class="w-full flex items-center p-3 rounded-xl bg-gradient-to-r from-purple-50 to-pink-50 hover:from-purple-100 hover:to-pink-100 transition-colors group">
+       <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+        <svg class="w-6 h-6 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+        </svg>
+       </div>
+       <div class="text-left flex-1">
+        <div class="font-semibold text-gray-800">
+         Instagram
+        </div>
+        <div class="text-sm text-gray-600">
+         Compartir en stories
+        </div>
+       </div>
+       <div class="text-purple-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div></button> <!-- Copy Link --> <button onclick="copyMenuLink()" class="w-full flex items-center p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors group">
+       <div class="w-12 h-12 bg-gray-500 rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+       </div>
+       <div class="text-left flex-1">
+        <div class="font-semibold text-gray-800">
+         Copiar Enlace
+        </div>
+        <div class="text-sm text-gray-600">
+         Copiar URL de la carta
+        </div>
+       </div>
+       <div class="text-gray-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div></button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Language Selector -->
+  <div id="languageSelector" class="fixed bottom-6 right-16 md:right-24 z-40 transition-all duration-300">
+   <div class="relative"><button id="languageButton" onclick="toggleLanguageDropdown()" class="bg-white hover:bg-gray-50 border-2 border-gray-200 hover:border-blue-500 rounded-full p-3 shadow-lg transition-all duration-300 cart-float group">
+     <div class="flex items-center justify-center">
+      <svg class="w-5 h-5 text-blue-600 group-hover:text-blue-700" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+      </svg>
+     </div><!-- Language indicator -->
+     <div class="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold"><span id="langIndicator">ES</span>
+     </div></button>
+    <div id="languageDropdown" class="absolute bottom-full right-0 mb-2 bg-white border-2 border-gray-200 rounded-xl shadow-2xl opacity-0 invisible transform translate-y-2 transition-all duration-300 min-w-[140px] overflow-hidden">
+     <div class="py-2"><button onclick="changeLanguage('es')" class="w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors flex items-center space-x-3 group">
+       <div class="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center"><span class="text-white text-xs font-bold">ES</span>
+       </div><span class="font-medium text-gray-700 group-hover:text-blue-600">Castellano</span> </button> <button onclick="changeLanguage('ca')" class="w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors flex items-center space-x-3 group">
+       <div class="w-6 h-6 rounded-full bg-yellow-500 flex items-center justify-center"><span class="text-white text-xs font-bold">CA</span>
+       </div><span class="font-medium text-gray-700 group-hover:text-blue-600">Català</span> </button> <button onclick="changeLanguage('en')" class="w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors flex items-center space-x-3 group">
+       <div class="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center"><span class="text-white text-xs font-bold">EN</span>
+       </div><span class="font-medium text-gray-700 group-hover:text-blue-600">English</span> </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <main class="w-full max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 xl:px-8 py-6 md:py-8 relative z-10"><!-- Cart Button --> <button id="cartButton" onclick="toggleCart()" class="fixed bottom-6 right-6 z-50 bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-full shadow-xl transition-all duration-300 cart-float">
+    <div class="relative">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5-6m0 0h15M17 21a2 2 0 100-4 2 2 0 000 4zM9 21a2 2 0 100-4 2 2 0 000 4z" />
+     </svg><span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-2 py-1 hidden min-w-[20px] text-center">0</span>
+     <div id="cartPulse" class="absolute inset-0 bg-blue-600 rounded-full pulse-ring hidden"></div>
+    </div></button> <!-- Cart Sidebar -->
+   <div id="cartSidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full z-50 border-l-4 border-blue-500 overflow-hidden">
+    <div class="p-4 md:p-6 h-full flex flex-col"><!-- Header with modern theme -->
+     <div class="flex justify-between items-center mb-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 rounded-2xl shadow-xl">
+      <div class="flex items-center">
+       <div class="w-8 h-8 md:w-10 md:h-10 bg-white/20 rounded-full flex items-center justify-center mr-3">
+        <svg class="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M7 4V2C7 1.45 7.45 1 8 1H16C16.55 1 17 1.45 17 2V4H20C20.55 4 21 4.45 21 5S20.55 6 20 6H19V19C19 20.1 18.1 21 17 21H7C5.9 21 5 20.1 5 19V6H4C3.45 6 3 5.55 3 5S3.45 4 4 4H7ZM9 3V4H15V3H9ZM7 6V19H17V6H7Z" />
+        </svg>
+       </div>
+       <div>
+        <h3 class="text-xl md:text-2xl font-bold" data-translate="cart_title">Mi Pedido</h3>
+        <div class="text-xs opacity-80" data-translate="cart_selection">
+         Tu selección
+        </div>
+       </div>
+      </div><button onclick="toggleCart()" class="text-white hover:text-blue-200 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-all duration-300 hover:scale-110">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div><!-- Cart Items Container -->
+     <div id="cartItems" class="flex-1 overflow-y-auto mb-6"><!-- Items will be populated by JavaScript -->
+     </div><!-- Footer -->
+     <div class="border-t-2 border-gray-200 pt-6"><!-- Total display -->
+      <div class="flex justify-between items-center mb-6 bg-gray-50 p-4 rounded-2xl shadow-lg border-2 border-blue-100">
+       <div class="flex items-center">
+        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3"><span class="text-white font-bold text-sm">€</span>
+        </div><span class="text-lg md:text-xl font-bold text-gray-800" data-translate="total">Total:</span>
+       </div>
+       <div class="flex items-center"><span id="cartTotal" class="text-2xl md:text-3xl font-bold text-blue-600">0,00€</span>
+        <div class="ml-2 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+       </div>
+      </div><!-- Action buttons -->
+      <div class="space-y-3"><button onclick="copyToClipboard()" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white py-4 px-4 rounded-2xl transition-all duration-300 font-bold text-base md:text-lg shadow-xl hover:shadow-2xl hover:scale-105 transform relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+        <div class="relative z-10 flex items-center justify-center">
+         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+         </svg><span data-translate="copy_clipboard">Copiar al portapapeles</span>
+        </div></button> <button onclick="clearCart()" class="w-full bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white py-3 px-4 rounded-2xl transition-all duration-300 font-bold relative overflow-hidden group hover:scale-105 transform">
+        <div class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+        <div class="relative z-10 flex items-center justify-center">
+         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+         </svg><span data-translate="clear_cart">Limpiar lista</span>
+        </div></button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Search Bar -->
+   <div class="mb-6 md:mb-8">
+    <div class="w-full max-w-2xl mx-auto">
+     <div class="relative"><input type="text" id="searchInput" placeholder="Buscar productos..." class="w-full px-4 py-3 md:py-4 pl-12 pr-12 text-base md:text-lg border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:outline-none transition-colors shadow-lg" oninput="handleSearch()" onfocus="showSearchSuggestions()" onblur="hideSearchSuggestions()">
+      <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+       <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+       </svg>
+      </div><button id="clearSearch" onclick="clearSearch()" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-100 transition-colors hidden">
+       <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button> <!-- Search Suggestions Dropdown -->
+      <div id="searchSuggestions" class="absolute top-full left-0 right-0 bg-white border-2 border-gray-200 rounded-xl shadow-2xl mt-2 max-h-96 overflow-y-auto z-50 hidden">
+       <div id="suggestionsContent" class="p-2"><!-- Suggestions will be populated here -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Category Navigation -->
+   <div class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-2 sm:gap-3 md:gap-4 mb-8 md:mb-12">
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-red-500" onclick="scrollToSection('pizzas')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-red-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-8 md:w-10 md:h-10 bg-red-500 rounded-full relative">
+       <div class="absolute inset-1 bg-red-300 rounded-full"></div>
+       <div class="absolute top-1 left-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-yellow-400 rounded-full"></div>
+       <div class="absolute top-1 right-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-green-400 rounded-full"></div>
+       <div class="absolute bottom-1 left-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_pizzas">
+      Pizzas
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-orange-500" onclick="scrollToSection('grilled')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-orange-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-t from-orange-600 to-red-500 rounded-full relative">
+       <div class="absolute top-1 left-2 md:left-3 w-0.5 md:w-1 h-3 md:h-4 bg-yellow-300 rounded-full opacity-80"></div>
+       <div class="absolute top-0 right-1.5 md:right-2 w-0.5 md:w-1 h-4 md:h-5 bg-yellow-400 rounded-full opacity-60"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_grilled">
+      Brasa
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-yellow-500" onclick="scrollToSection('chicken')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-6 md:w-10 md:h-8 bg-yellow-600 rounded-t-full relative">
+       <div class="absolute bottom-0 left-0.5 md:left-1 w-7 md:w-8 h-3 md:h-4 bg-yellow-500 rounded-b-full"></div>
+       <div class="absolute top-1 right-1.5 md:right-2 w-1.5 h-1.5 md:w-2 md:h-2 bg-yellow-700 rounded-full"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_chicken">
+      Pollos
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-blue-500" onclick="scrollToSection('combos')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-6 md:w-10 md:h-8 bg-blue-500 rounded-full relative">
+       <div class="absolute top-1 left-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full"></div>
+       <div class="absolute top-1 right-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full"></div>
+       <div class="absolute bottom-1 left-2 md:left-3 w-3 md:w-4 h-0.5 md:h-1 bg-gray-300 rounded-full"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_combos">
+      Combinados
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-green-500" onclick="scrollToSection('tapas')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-green-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-6 md:w-10 md:h-8 bg-green-500 rounded-full relative">
+       <div class="absolute top-0 left-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-green-300 rounded-full"></div>
+       <div class="absolute top-1 right-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-green-300 rounded-full"></div>
+       <div class="absolute bottom-1 left-2 md:left-3 w-1.5 h-1.5 md:w-2 md:h-2 bg-green-300 rounded-full"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_tapas">
+      Tapas
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-purple-500" onclick="scrollToSection('sandwiches')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-purple-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-6 md:w-10 md:h-8 bg-amber-600 rounded-lg relative">
+       <div class="absolute top-1 left-0 right-0 h-0.5 md:h-1 bg-green-400 rounded-full"></div>
+       <div class="absolute top-2.5 md:top-3 left-0 right-0 h-0.5 md:h-1 bg-red-400 rounded-full"></div>
+       <div class="absolute bottom-1 left-0 right-0 h-0.5 md:h-1 bg-amber-700 rounded-full"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_sandwiches">
+      Bocadillos
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-pink-500" onclick="scrollToSection('frankfurts')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-pink-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-3 md:w-10 md:h-4 bg-pink-600 rounded-full relative">
+       <div class="absolute top-0 left-1 right-1 h-0.5 md:h-1 bg-pink-400 rounded-full"></div>
+       <div class="absolute bottom-0 left-1 right-1 h-0.5 md:h-1 bg-pink-700 rounded-full"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_frankfurts">
+      Frankfurts
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-cyan-500" onclick="scrollToSection('drinks')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-cyan-100 rounded-full flex items-center justify-center">
+      <div class="w-6 h-8 md:w-8 md:h-10 bg-cyan-500 rounded-lg relative">
+       <div class="absolute top-1 left-1 right-1 h-4 md:h-5 bg-cyan-300 rounded-lg"></div>
+       <div class="absolute top-1.5 md:top-2 left-1.5 md:left-2 right-1.5 md:right-2 h-2 md:h-3 bg-white rounded-lg opacity-60"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_drinks">
+      Bebidas
+     </div>
+    </div>
+    <div class="category-card bg-white rounded-xl p-4 md:p-6 text-center shadow-lg border-2 border-transparent hover:border-pink-500" onclick="scrollToSection('desserts')">
+     <div class="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-pink-100 rounded-full flex items-center justify-center">
+      <div class="w-8 h-8 md:w-10 md:h-10 bg-pink-500 rounded-full relative">
+       <div class="absolute top-1 left-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-pink-300 rounded-full"></div>
+       <div class="absolute top-1 right-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-pink-300 rounded-full"></div>
+       <div class="absolute bottom-1 left-2 md:left-3 w-3 md:w-4 h-0.5 md:h-1 bg-pink-300 rounded-full"></div>
+      </div>
+     </div>
+     <div class="category-nav-text" data-translate="nav_desserts">
+      Postres
+     </div>
+    </div>
+   </div><!-- Featured Items -->
+   <section class="mb-6 md:mb-8 relative">
+    <h2 class="section-title mb-4 text-center text-gray-800" data-translate="featured_title">🔥 Más Vendidos</h2><!-- Best Sellers - Responsive Grid -->
+    <div class="w-full bg-white rounded-2xl shadow-lg p-3 sm:p-4 mb-4">
+     <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3"><!-- Pollos a l'ast -->
+      <div class="menu-item bg-yellow-50 rounded-lg p-2 sm:p-3 hover:bg-yellow-100 border-2 border-yellow-200" onclick="addToCart('pollos_ast', 9.00)">
+       <div class="flex items-center justify-between">
+        <div class="flex items-center min-w-0 flex-1">
+         <div class="w-6 h-6 sm:w-8 sm:h-8 bg-yellow-100 rounded-full flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
+          <div class="w-3 h-3 sm:w-5 sm:h-4 bg-yellow-600 rounded-t-full relative">
+           <div class="absolute bottom-0 left-0.5 w-2 sm:w-4 h-1 sm:h-1.5 bg-yellow-500 rounded-b-full"></div>
+           <div class="absolute top-0.5 right-0.5 w-0.5 sm:w-1 h-0.5 sm:h-1 bg-yellow-700 rounded-full"></div>
+          </div>
+         </div>
+         <div class="min-w-0 flex-1">
+          <h3 class="menu-item-name text-xs sm:text-sm truncate" data-translate="pollos_ast">Pollos a l'ast</h3>
+          <p class="text-xs text-gray-600" data-translate="bestseller_label">⭐ #1 Más vendido</p>
+         </div>
+        </div>
+        <div class="price-regular text-orange-600 font-bold text-sm sm:text-base ml-2">
+         9,00€
+        </div>
+       </div>
+      </div><!-- Pizza Mediana -->
+      <div class="menu-item bg-red-50 rounded-lg p-2 sm:p-3 hover:bg-red-100 border-2 border-red-200" onclick="addToCart('pizza_mediana', 10.50)">
+       <div class="flex items-center justify-between">
+        <div class="flex items-center min-w-0 flex-1">
+         <div class="w-6 h-6 sm:w-8 sm:h-8 bg-red-100 rounded-full flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
+          <div class="w-3 h-3 sm:w-5 sm:h-5 bg-red-500 rounded-full relative">
+           <div class="absolute inset-0.5 bg-red-300 rounded-full"></div>
+           <div class="absolute top-0.5 sm:top-1 left-0.5 sm:left-1 w-0.5 sm:w-1 h-0.5 sm:h-1 bg-yellow-400 rounded-full"></div>
+           <div class="absolute top-0.5 sm:top-1 right-0.5 sm:right-1 w-0.5 sm:w-1 h-0.5 sm:h-1 bg-green-400 rounded-full"></div>
+          </div>
+         </div>
+         <div class="min-w-0 flex-1">
+          <h3 class="menu-item-name text-xs sm:text-sm truncate" data-translate="pizza_mediana">Pizza Mediana</h3>
+          <p class="text-xs text-gray-600" data-translate="wood_oven_label">🍕 Horno de leña</p>
+         </div>
+        </div>
+        <div class="price-regular text-red-600 font-bold text-sm sm:text-base ml-2">
+         10,50€
+        </div>
+       </div>
+      </div><!-- Entraña -->
+      <div class="menu-item bg-orange-50 rounded-lg p-2 sm:p-3 hover:bg-orange-100 border-2 border-orange-200 sm:col-span-2 lg:col-span-1" onclick="addToCart('entrana', 17.00)">
+       <div class="flex items-center justify-between">
+        <div class="flex items-center min-w-0 flex-1">
+         <div class="w-6 h-6 sm:w-8 sm:h-8 bg-orange-100 rounded-full flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
+          <div class="w-3 h-3 sm:w-5 sm:h-5 bg-gradient-to-t from-orange-600 to-red-500 rounded-full relative">
+           <div class="absolute top-0.5 sm:top-1 left-1 sm:left-1.5 w-0.5 h-1 sm:h-2 bg-yellow-300 rounded-full opacity-80"></div>
+           <div class="absolute top-0 right-0.5 sm:right-1 w-0.5 h-1.5 sm:h-2.5 bg-yellow-400 rounded-full opacity-60"></div>
+          </div>
+         </div>
+         <div class="min-w-0 flex-1">
+          <h3 class="menu-item-name text-xs sm:text-sm truncate" data-translate="entrana">Entraña</h3>
+          <p class="text-xs text-gray-600" data-translate="grilled_label">🔥 A la brasa</p>
+         </div>
+        </div>
+        <div class="price-regular text-orange-600 font-bold text-sm sm:text-base ml-2">
+         17,00€
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Entrecot de Angus - Destacado -->
+    <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 rounded-2xl shadow-xl p-3 sm:p-4 border-4 border-amber-300 relative overflow-hidden"><!-- Decorative elements -->
+     <div class="absolute top-2 right-2 text-base sm:text-xl opacity-60">
+      ✨
+     </div>
+     <div class="absolute bottom-2 left-2 text-base sm:text-xl opacity-60">
+      ✨
+     </div>
+     <div class="absolute top-1/2 right-4 sm:right-6 text-sm sm:text-lg opacity-40 transform rotate-12">
+      🥩
+     </div>
+     <div class="relative z-10">
+      <div class="menu-item bg-white/80 backdrop-blur-sm rounded-xl p-3 sm:p-4 hover:bg-white/90 border-2 border-amber-200 shadow-lg" onclick="addToCart('entrecot_angus', 27.00)">
+       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center min-w-0 flex-1">
+         <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-200 to-orange-200 rounded-full flex items-center justify-center mr-3 sm:mr-4 flex-shrink-0 shadow-md">
+          <div class="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-t from-orange-600 to-red-500 rounded-full relative">
+           <div class="absolute top-0.5 sm:top-1 left-1 sm:left-2 w-0.5 sm:w-1 h-3 sm:h-4 bg-yellow-300 rounded-full opacity-80"></div>
+           <div class="absolute top-0 right-0.5 sm:right-1 w-0.5 sm:w-1 h-3.5 sm:h-5 bg-yellow-400 rounded-full opacity-60"></div>
+           <div class="absolute inset-0.5 sm:inset-1 bg-gradient-to-t from-red-600 to-orange-500 rounded-full opacity-70"></div>
+          </div>
+         </div>
+         <div class="min-w-0 flex-1">
+          <h3 class="menu-item-name text-base sm:text-lg font-bold text-gray-800" data-translate="entrecot_angus">Entrecot de Angus</h3>
+          <p class="menu-item-desc text-gray-600 text-xs sm:text-sm" data-translate="entrecot_desc">260g - 350g a la brasa</p>
+          <div class="flex items-center mt-1 flex-wrap gap-1"><span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Premium</span>
+          </div>
+         </div>
+        </div>
+        <div class="text-center sm:text-right flex-shrink-0">
+         <div class="price-large text-red-700 font-bold text-xl sm:text-2xl">
+          27,00€
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Pizzas -->
+   <section id="pizzas" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-red-600 flex items-center">
+      <div class="section-icon bg-red-100">
+       <div class="w-6 h-6 md:w-8 md:h-8 bg-red-500 rounded-full relative">
+        <div class="absolute inset-1 bg-red-300 rounded-full"></div>
+        <div class="absolute top-1 left-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-yellow-400 rounded-full"></div>
+        <div class="absolute top-1 right-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-green-400 rounded-full"></div>
+        <div class="absolute bottom-1 left-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-white rounded-full"></div>
+       </div>
+      </div><span data-translate="section_pizzas">Pizzas</span> <span class="ml-4 small-label bg-red-100 px-2 md:px-3 py-1 rounded-full" data-translate="wood_oven">Horno de leña</span></h2>
+     <div class="space-y-3 md:space-y-4"><!-- Pizza Mediana - Expandible -->
+      <div class="featured-item rounded-xl p-4 md:p-6">
+       <div class="menu-item cursor-pointer" onclick="togglePizzaMenu()">
+        <div class="flex justify-between items-center gap-3">
+         <div class="flex-1 min-w-0">
+          <h3 class="menu-item-name mb-2" data-translate="pizza_mediana">Pizza Mediana</h3>
+          <p class="menu-item-desc text-gray-600" data-translate="pizza_desc">Hechas al horno de leña tradicional</p>
+          <p class="small-label text-red-600 mt-1" data-translate="click_to_see_varieties">👆 Haz clic para ver variedades disponibles</p>
+         </div>
+         <div class="flex items-center gap-3">
+          <div class="price-large text-red-600 flex-shrink-0">
+           10,50€
+          </div>
+          <div id="pizzaArrow" class="transform transition-transform duration-300">
+           <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+           </svg>
+          </div>
+         </div>
+        </div>
+       </div><!-- Pizza Varieties - Hidden by default -->
+       <div id="pizzaVarieties" class="hidden mt-4 pt-4 border-t-2 border-red-200">
+        <h4 class="subsection-title mb-3 text-red-600" data-translate="pizza_varieties">Variedades Disponibles:</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><!-- Peperoni -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_peperoni', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_peperoni">PEPERONI</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_peperoni_desc">Tomate, mozzarella y peperoni</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div><!-- Margarita -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_margarita', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_margarita">MARGARITA</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_margarita_desc">Tomate, mozzarella y orégano</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div><!-- Barbacoa -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_barbacoa', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_barbacoa">BARBACOA</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_barbacoa_desc">Salsa barbacoa, mozzarella, cebolla, bacon y carne de cerdo</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div><!-- Jamón Cocido y Cheddar -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_jamon_cheddar', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_jamon_cheddar">JAMÓN COCIDO Y CHEDDAR</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_jamon_cheddar_desc">Tomate, mozzarella, queso cheddar y jamón cocido</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div><!-- Atún -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_atun', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_atun">ATÚN</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_atun_desc">Tomate, mozzarella, atún y aceitunas verdes</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div><!-- Vegana -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_vegana', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_vegana">VEGANA</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_vegana_desc">Tomate, queso vegano, cebolla, pimiento rojo y amarillo, calabacín, champiñón y espinacas</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div><!-- Bacon y Portobello -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_bacon_portobello', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_bacon_portobello">BACON Y PORTOBELLO</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_bacon_portobello_desc">Tomate, mozzarella, queso curado, bacon y champiñones Portobello</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div><!-- Cuatro Quesos -->
+         <div class="menu-item bg-red-50 rounded-lg p-3 hover:bg-red-100" onclick="addToCart('pizza_cuatro_quesos', 10.50)">
+          <div class="flex justify-between items-start gap-2">
+           <div class="flex-1 min-w-0">
+            <h5 class="menu-item-name text-red-700" data-translate="pizza_cuatro_quesos">CUATRO QUESOS</h5>
+            <p class="text-xs text-gray-600 mt-1" data-translate="pizza_cuatro_quesos_desc">Tomate, mozzarella, queso cheddar, queso azul, queso emmental y queso de cabra</p>
+           </div>
+           <div class="price-regular text-red-600 flex-shrink-0">
+            10,50€
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Grilled Specialties -->
+   <section id="grilled" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-red-700 flex items-center">
+      <div class="section-icon bg-orange-100">
+       <div class="w-6 h-6 md:w-8 md:h-8 bg-gradient-to-t from-orange-600 to-red-500 rounded-full relative">
+        <div class="absolute top-1 left-2 w-0.5 h-2 md:h-3 bg-yellow-300 rounded-full opacity-80"></div>
+        <div class="absolute top-0 right-1 w-0.5 h-3 md:h-4 bg-yellow-400 rounded-full opacity-60"></div>
+       </div>
+      </div><span data-translate="section_grilled">Barbacoa</span> <span class="ml-4 small-label bg-red-100 px-2 md:px-3 py-1 rounded-full" data-translate="with_garnish">Con guarnición</span></h2>
+     <div class="space-y-3 md:space-y-4">
+      <div class="menu-item bg-red-50 rounded-xl p-4 md:p-6 hover:bg-red-100" onclick="addToCart('butifarra', 13.00)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="butifarra">Butifarra</h3>
+        <div class="price-regular text-red-700 flex-shrink-0">
+         13,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-red-50 rounded-xl p-4 md:p-6 hover:bg-red-100" onclick="addToCart('churrasco_ternera', 15.00)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="churrasco_ternera">Churrasco de ternera</h3>
+        <div class="price-regular text-red-700 flex-shrink-0">
+         15,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-red-50 rounded-xl p-4 md:p-6 hover:bg-red-100" onclick="addToCart('entrana', 17.00)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="entrana">Entraña</h3>
+        <div class="price-regular text-red-700 flex-shrink-0">
+         17,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item featured-item rounded-xl p-4 md:p-6" onclick="addToCart('entrecot_angus', 27.00)">
+       <div class="flex justify-between items-start gap-3">
+        <div class="flex-1 min-w-0">
+         <h3 class="menu-item-name" data-translate="entrecot_angus">Entrecot de Angus</h3>
+         <p class="small-label text-gray-600">260g - 350g</p>
+        </div>
+        <div class="price-regular text-red-700 flex-shrink-0">
+         27,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-red-50 rounded-xl p-4 md:p-6 hover:bg-red-100" onclick="addToCart('panceta_chistorra', 11.00)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="panceta_chistorra">Panceta y chistorra</h3>
+        <div class="price-regular text-red-700 flex-shrink-0">
+         11,00€
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Chicken -->
+   <section id="chicken" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-orange-600 flex items-center">
+      <div class="section-icon bg-yellow-100">
+       <div class="w-6 h-5 md:w-8 md:h-6 bg-yellow-600 rounded-t-full relative">
+        <div class="absolute bottom-0 left-0.5 w-5 md:w-7 h-2 md:h-3 bg-yellow-500 rounded-b-full"></div>
+        <div class="absolute top-1 right-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-yellow-700 rounded-full"></div>
+       </div>
+      </div><span data-translate="section_chicken">Pollos</span> <span class="ml-4 small-label bg-orange-100 px-2 md:px-3 py-1 rounded-full" data-translate="weekends_holidays">Fines de semana y festivos</span></h2>
+     <div class="menu-item featured-item rounded-xl p-4 md:p-6" onclick="addToCart('pollos_ast', 9.00)">
+      <div class="flex justify-between items-start gap-3">
+       <div class="flex-1 min-w-0">
+        <h3 class="menu-item-name mb-2" data-translate="pollos_ast">Pollos a l'ast</h3>
+        <p class="menu-item-desc text-gray-600" data-translate="pollos_desc">El cuarto de pollo con guarnición</p>
+       </div>
+       <div class="price-large text-orange-600 flex-shrink-0">
+        9,00€
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Combos -->
+   <section id="combos" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-blue-600 flex items-center">
+      <div class="section-icon bg-blue-100">
+       <div class="w-6 h-5 md:w-8 md:h-6 bg-blue-500 rounded-full relative">
+        <div class="absolute top-1 left-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-white rounded-full"></div>
+        <div class="absolute top-1 right-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-white rounded-full"></div>
+        <div class="absolute bottom-1 left-2 md:left-3 w-2 md:w-3 h-0.5 md:h-1 bg-gray-300 rounded-full"></div>
+       </div>
+      </div><span data-translate="section_combos">Combinados</span></h2>
+     <div class="space-y-3 md:space-y-4">
+      <div class="menu-item bg-blue-50 rounded-xl p-4 md:p-6 hover:bg-blue-100" onclick="addToCart('lomo_patatas', 8.50)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="lomo_patatas">Lomo + Patatas</h3>
+        <div class="price-regular text-blue-600 flex-shrink-0">
+         8,50€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-blue-50 rounded-xl p-4 md:p-6 hover:bg-blue-100" onclick="addToCart('libritos_lomo', 12.00)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="libritos_lomo">Libritos de lomo con jamón y queso + Patatas</h3>
+        <div class="price-regular text-blue-600 flex-shrink-0">
+         12,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-blue-50 rounded-xl p-4 md:p-6 hover:bg-blue-100" onclick="addToCart('hamburguesa_patatas', 11.50)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="hamburguesa_patatas">Hamburguesa + Patatas</h3>
+        <div class="price-regular text-blue-600 flex-shrink-0">
+         11,50€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-blue-50 rounded-xl p-4 md:p-6 hover:bg-blue-100" onclick="addToCart('pinchos_patatas', 10.00)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="pinchos_patatas">Pinchos + Patatas</h3>
+        <div class="price-regular text-blue-600 flex-shrink-0">
+         10,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-blue-50 rounded-xl p-4 md:p-6 hover:bg-blue-100" onclick="addToCart('escalopa_patatas', 10.00)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="escalopa_patatas">Escalopa de pollo + Patatas</h3>
+        <div class="price-regular text-blue-600 flex-shrink-0">
+         10,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-blue-50 rounded-xl p-4 md:p-6 hover:bg-blue-100" onclick="addToCart('ensalada', 6.50)">
+       <div class="flex justify-between items-center gap-3">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="ensalada">Ensalada</h3>
+        <div class="price-regular text-blue-600 flex-shrink-0">
+         6,50€
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Tapas -->
+   <section id="tapas" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-green-600 flex items-center">
+      <div class="section-icon bg-green-100">
+       <div class="w-6 h-5 md:w-8 md:h-6 bg-green-500 rounded-full relative">
+        <div class="absolute top-0 left-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-green-300 rounded-full"></div>
+        <div class="absolute top-1 right-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-green-300 rounded-full"></div>
+        <div class="absolute bottom-1 left-2 md:left-3 w-1 h-1 md:w-1.5 md:h-1.5 bg-green-300 rounded-full"></div>
+       </div>
+      </div><span data-translate="section_tapas">Tapas y Raciones</span></h2>
+     <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+      <div class="space-y-3 md:space-y-4">
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('croqueta_chuleton', 2.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="croqueta_chuleton">Croqueta de chuletón</h3>
+         <div class="price-regular text-green-600">
+          2,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('croqueta_pollo', 1.90)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="croqueta_pollo">Croqueta de pollo</h3>
+         <div class="price-regular text-green-600">
+          1,90€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('croqueta_jamon', 1.90)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="croqueta_jamon">Croqueta de jamón</h3>
+         <div class="price-regular text-green-600">
+          1,90€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('croqueta_cocido', 1.90)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="croqueta_cocido">Croqueta de cocido</h3>
+         <div class="price-regular text-green-600">
+          1,90€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('queso_manchego', 4.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="queso_manchego">Queso manchego</h3>
+         <div class="price-regular text-green-600">
+          4,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('jamon_iberico', 7.00)">
+        <div class="flex justify-between items-center">
+         <div>
+          <h3 class="menu-item-name" data-translate="jamon_iberico">Jamón ibérico</h3>
+          <p class="small-label text-gray-600">50g</p>
+         </div>
+         <div class="price-regular text-green-600">
+          7,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('alitas_pollo', 7.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="alitas_pollo">Alitas de pollo</h3>
+         <div class="price-regular text-green-600">
+          7,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('patatas_fritas', 4.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="patatas_fritas">Patatas fritas</h3>
+         <div class="price-regular text-green-600">
+          4,50€
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="space-y-3 md:space-y-4">
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('tequeños', 6.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="tequeños">Tequeños</h3>
+         <div class="price-regular text-green-600">
+          6,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('salchipapas', 6.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="salchipapas">Salchipapas</h3>
+         <div class="price-regular text-green-600">
+          6,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('fingers_pollo', 6.80)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="fingers_pollo">Fingers de pollo o queso</h3>
+         <div class="price-regular text-green-600">
+          6,80€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('pincho_moruno', 7.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="pincho_moruno">Pincho moruno</h3>
+         <div class="price-regular text-green-600">
+          7,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('patatas_bravas', 5.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="patatas_bravas">Patatas bravas</h3>
+         <div class="price-regular text-green-600">
+          5,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('pan_tomate', 1.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="pan_tomate">Pan con tomate</h3>
+         <div class="price-regular text-green-600">
+          1,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('pincho_tortilla', 5.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="pincho_tortilla">Pincho de tortilla</h3>
+         <div class="price-regular text-green-600">
+          5,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('pimientos_padron', 4.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="pimientos_padron">Pimientos del Padrón</h3>
+         <div class="price-regular text-green-600">
+          4,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('patatas_lays', 1.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="patatas_lays">Patatas Lays</h3>
+         <div class="price-regular text-green-600">
+          1,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-xl p-4 hover:bg-green-100" onclick="addToCart('cacahuetes', 1.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="cacahuetes">Cacahuetes</h3>
+         <div class="price-regular text-green-600">
+          1,50€
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Conservas -->
+     <div class="mt-6 md:mt-8">
+      <h3 class="subsection-title mb-3 md:mb-4 text-green-500" data-translate="conservas_title">Conservas</h3>
+      <div class="space-y-3">
+       <div class="menu-item bg-green-50 rounded-lg p-3 hover:bg-green-100" onclick="addToCart('olivas_hueso', 3.00)">
+        <div class="flex justify-between items-center">
+         <h4 class="menu-item-name" data-translate="olivas_hueso">Olivas con hueso</h4>
+         <div class="price-regular text-green-600">
+          3,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-lg p-3 hover:bg-green-100" onclick="addToCart('olivas_anchoa', 3.00)">
+        <div class="flex justify-between items-center">
+         <h4 class="menu-item-name" data-translate="olivas_anchoa">Olivas con anchoa</h4>
+         <div class="price-regular text-green-600">
+          3,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-lg p-3 hover:bg-green-100" onclick="addToCart('navajas', 8.00)">
+        <div class="flex justify-between items-center">
+         <h4 class="menu-item-name" data-translate="navajas">Navajas</h4>
+         <div class="price-regular text-green-600">
+          8,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-lg p-3 hover:bg-green-100" onclick="addToCart('mejillones', 6.00)">
+        <div class="flex justify-between items-center">
+         <h4 class="menu-item-name" data-translate="mejillones">Mejillones</h4>
+         <div class="price-regular text-green-600">
+          6,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-green-50 rounded-lg p-3 hover:bg-green-100" onclick="addToCart('calamares_tinta', 6.50)">
+        <div class="flex justify-between items-center">
+         <h4 class="menu-item-name" data-translate="calamares_tinta">Calamares en su tinta</h4>
+         <div class="price-regular text-green-600">
+          6,50€
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Frankfurts -->
+   <section id="frankfurts" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-pink-600 flex items-center">
+      <div class="section-icon bg-pink-100">
+       <div class="w-6 h-3 md:w-8 md:h-4 bg-pink-600 rounded-full relative">
+        <div class="absolute top-0 left-1 right-1 h-0.5 md:h-1 bg-pink-400 rounded-full"></div>
+        <div class="absolute bottom-0 left-1 right-1 h-0.5 md:h-1 bg-pink-700 rounded-full"></div>
+       </div>
+      </div><span data-translate="section_frankfurts">Frankfurts</span></h2>
+     <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+      <div class="space-y-3 md:space-y-4">
+       <div class="menu-item bg-pink-50 rounded-xl p-4 hover:bg-pink-100" onclick="addToCart('frankfurt_vegano', 5.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="frankfurt_vegano">Frankfurt Vegano</h3>
+         <div class="price-regular text-pink-600">
+          5,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-pink-50 rounded-xl p-4 hover:bg-pink-100" onclick="addToCart('pikantwurst', 5.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="pikantwurst">Pikantwurst</h3>
+         <div class="price-regular text-pink-600">
+          5,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-pink-50 rounded-xl p-4 hover:bg-pink-100" onclick="addToCart('pulled_pork', 6.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="pulled_pork">Pulled Pork</h3>
+         <div class="price-regular text-pink-600">
+          6,50€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-pink-50 rounded-xl p-4 hover:bg-pink-100" onclick="addToCart('frankfurt_xl', 4.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="frankfurt_xl">Frankfurt XL</h3>
+         <div class="price-regular text-pink-600">
+          4,50€
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="space-y-3 md:space-y-4">
+       <div class="menu-item bg-pink-50 rounded-xl p-4 hover:bg-pink-100" onclick="addToCart('bratwurst', 6.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="bratwurst">Bratwurst</h3>
+         <div class="price-regular text-pink-600">
+          6,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-pink-50 rounded-xl p-4 hover:bg-pink-100" onclick="addToCart('cervela', 5.00)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="cervela">Cervela</h3>
+         <div class="price-regular text-pink-600">
+          5,00€
+         </div>
+        </div>
+       </div>
+       <div class="menu-item bg-pink-50 rounded-xl p-4 hover:bg-pink-100" onclick="addToCart('cervela_xl', 6.50)">
+        <div class="flex justify-between items-center">
+         <h3 class="menu-item-name" data-translate="cervela_xl">Cervela XL</h3>
+         <div class="price-regular text-pink-600">
+          6,50€
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Sandwiches -->
+   <section id="sandwiches" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-purple-600 flex items-center">
+      <div class="section-icon bg-purple-100">
+       <div class="w-6 h-5 md:w-8 md:h-6 bg-amber-600 rounded-lg relative">
+        <div class="absolute top-1 left-0 right-0 h-0.5 md:h-1 bg-green-400 rounded-full"></div>
+        <div class="absolute top-2.5 md:top-3 left-0 right-0 h-0.5 md:h-1 bg-red-400 rounded-full"></div>
+        <div class="absolute bottom-1 left-0 right-0 h-0.5 md:h-1 bg-amber-700 rounded-full"></div>
+       </div>
+      </div><span data-translate="section_sandwiches">Bocadillos</span></h2>
+     <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8"><!-- Hot Sandwiches -->
+      <div>
+       <h3 class="subsection-title mb-3 md:mb-4 text-red-500" data-translate="sandwiches_hot">🔥 Calientes</h3>
+       <div class="space-y-3">
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bocadillo_lomo', 5.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bocadillo_lomo">Lomo</h4>
+          <div class="price-regular text-purple-600">
+           5,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bocadillo_butifarra', 5.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bocadillo_butifarra">Butifarra</h4>
+          <div class="price-regular text-purple-600">
+           5,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bocadillo_panceta', 5.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bocadillo_panceta">Panceta o chistorra</h4>
+          <div class="price-regular text-purple-600">
+           5,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('hamburguesa_doble', 7.50)">
+         <div class="flex justify-between items-center">
+          <div>
+           <h4 class="menu-item-name" data-translate="hamburguesa_doble">Hamburguesa doble</h4>
+           <p class="small-label text-gray-600" data-translate="hamburguesa_desc">(ternera o vegana)</p>
+          </div>
+          <div class="price-regular text-purple-600">
+           7,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bocadillo_escalopa', 6.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bocadillo_escalopa">Escalopa</h4>
+          <div class="price-regular text-purple-600">
+           6,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bocadillo_bacon', 4.30)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bocadillo_bacon">Bacon</h4>
+          <div class="price-regular text-purple-600">
+           4,30€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bocadillo_tortilla', 3.90)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bocadillo_tortilla">Tortilla</h4>
+          <div class="price-regular text-purple-600">
+           3,90€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('tortilla_patata', 4.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="tortilla_patata">Tortilla de patata</h4>
+          <div class="price-regular text-purple-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bikini', 3.90)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bikini">Bikini</h4>
+          <div class="price-regular text-purple-600">
+           3,90€
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Cold Sandwiches -->
+      <div>
+       <h3 class="subsection-title mb-3 md:mb-4 text-blue-500" data-translate="sandwiches_cold">❄️ Fríos</h3>
+       <div class="space-y-3">
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('jamon_serrano', 5.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="jamon_serrano">Jamón serrano</h4>
+          <div class="price-regular text-purple-600">
+           5,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('jamon_york', 3.90)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="jamon_york">Jamón york</h4>
+          <div class="price-regular text-purple-600">
+           3,90€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('bocadillo_queso', 4.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="bocadillo_queso">Queso manchego</h4>
+          <div class="price-regular text-purple-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('fuet', 4.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="fuet">Fuet</h4>
+          <div class="price-regular text-purple-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('chorizo', 4.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="chorizo">Chorizo</h4>
+          <div class="price-regular text-purple-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('pavo', 4.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="pavo">Pavo</h4>
+          <div class="price-regular text-purple-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('atun', 4.20)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="atun">Atún</h4>
+          <div class="price-regular text-purple-600">
+           4,20€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('nocilla', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="nocilla">Nocilla</h4>
+          <div class="price-regular text-purple-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Drinks -->
+   <section id="drinks" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-cyan-600 flex items-center">
+      <div class="section-icon bg-cyan-100">
+       <div class="w-6 h-8 md:w-8 md:h-10 bg-cyan-500 rounded-lg relative">
+        <div class="absolute top-1 left-1 right-1 h-4 md:h-5 bg-cyan-300 rounded-lg"></div>
+        <div class="absolute top-1.5 md:top-2 left-1.5 md:left-2 right-1.5 md:right-2 h-2 md:h-3 bg-white rounded-lg opacity-60"></div>
+       </div>
+      </div><span data-translate="section_drinks">Bebidas</span></h2>
+     <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 md:gap-8"><!-- Non-alcoholic -->
+      <div>
+       <h3 class="subsection-title mb-3 md:mb-4 text-cyan-500" data-translate="drinks_non_alcoholic">🥤 Sin Alcohol</h3>
+       <div class="space-y-3">
+        <div class="menu-item bg-cyan-50 rounded-lg p-3 hover:bg-cyan-100" onclick="addToCart('agua', 1.40)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="agua">Agua</h4>
+          <div class="price-regular text-cyan-600">
+           1,40€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-cyan-50 rounded-lg p-3 hover:bg-cyan-100" onclick="addToCart('refrescos', 2.30)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="refrescos">Refrescos</h4>
+          <div class="price-regular text-cyan-600">
+           2,30€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-cyan-50 rounded-lg p-3 hover:bg-cyan-100" onclick="addToCart('vichy', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="vichy">Vichy</h4>
+          <div class="price-regular text-cyan-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-cyan-50 rounded-lg p-3 hover:bg-cyan-100" onclick="addToCart('cacaolat', 2.40)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="cacaolat">Cacaolat</h4>
+          <div class="price-regular text-cyan-600">
+           2,40€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-cyan-50 rounded-lg p-3 hover:bg-cyan-100" onclick="addToCart('zumo', 2.30)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="zumo">Zumo</h4>
+          <div class="price-regular text-cyan-600">
+           2,30€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-cyan-50 rounded-lg p-3 hover:bg-cyan-100" onclick="addToCart('zumo_naranja', 4.00)">
+         <div class="flex justify-between items-center">
+          <div>
+           <h4 class="menu-item-name" data-translate="zumo_naranja">Zumo de naranja</h4>
+           <p class="small-label text-gray-600" data-translate="fresh_squeezed">Recién exprimido</p>
+          </div>
+          <div class="price-regular text-cyan-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-cyan-50 rounded-lg p-3 hover:bg-cyan-100" onclick="addToCart('red_bull', 3.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="red_bull">Red Bull</h4>
+          <div class="price-regular text-cyan-600">
+           3,00€
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Coffee -->
+      <div>
+       <h3 class="subsection-title mb-3 md:mb-4 text-amber-600" data-translate="drinks_coffee">☕ Cafés e Infusiones</h3>
+       <div class="space-y-3">
+        <div class="menu-item bg-amber-50 rounded-lg p-3 hover:bg-amber-100" onclick="addToCart('espresso', 1.40)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="espresso">Espresso</h4>
+          <div class="price-regular text-amber-600">
+           1,40€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-amber-50 rounded-lg p-3 hover:bg-amber-100" onclick="addToCart('cortado', 1.60)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="cortado">Cortado</h4>
+          <div class="price-regular text-amber-600">
+           1,60€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-amber-50 rounded-lg p-3 hover:bg-amber-100" onclick="addToCart('americano', 1.70)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="americano">Americano</h4>
+          <div class="price-regular text-amber-600">
+           1,70€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-amber-50 rounded-lg p-3 hover:bg-amber-100" onclick="addToCart('cafe_leche', 1.80)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="cafe_leche">Café con leche</h4>
+          <div class="price-regular text-amber-600">
+           1,80€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-amber-50 rounded-lg p-3 hover:bg-amber-100" onclick="addToCart('infusiones', 2.20)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="infusiones">Infusiones</h4>
+          <div class="price-regular text-amber-600">
+           2,20€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-amber-50 rounded-lg p-3 hover:bg-amber-100" onclick="addToCart('cafe_licor', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="cafe_licor">Café + Licor</h4>
+          <div class="price-regular text-amber-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-amber-50 rounded-lg p-3 hover:bg-amber-100" onclick="addToCart('cafe_leche_licor', 3.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="cafe_leche_licor">Café con leche + Licor</h4>
+          <div class="price-regular text-amber-600">
+           3,00€
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Beer -->
+      <div>
+       <h3 class="subsection-title mb-3 md:mb-4 text-yellow-600" data-translate="drinks_beer">🍺 Cervezas</h3>
+       <div class="space-y-3">
+        <div class="menu-item bg-yellow-50 rounded-lg p-3 hover:bg-yellow-100" onclick="addToCart('caña', 2.20)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="caña">Caña</h4>
+          <div class="price-regular text-yellow-600">
+           2,20€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-yellow-50 rounded-lg p-3 hover:bg-yellow-100" onclick="addToCart('copa', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="copa">Copa</h4>
+          <div class="price-regular text-yellow-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-yellow-50 rounded-lg p-3 hover:bg-yellow-100" onclick="addToCart('jarra', 3.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="jarra">Jarra</h4>
+          <div class="price-regular text-yellow-600">
+           3,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-yellow-50 rounded-lg p-3 hover:bg-yellow-100" onclick="addToCart('clara', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="clara">Clara</h4>
+          <div class="price-regular text-yellow-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-yellow-50 rounded-lg p-3 hover:bg-yellow-100" onclick="addToCart('mediana', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="mediana">Mediana</h4>
+          <div class="price-regular text-yellow-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-yellow-50 rounded-lg p-3 hover:bg-yellow-100" onclick="addToCart('mediana_00', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="mediana_00">Mediana 0,0</h4>
+          <div class="price-regular text-yellow-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-yellow-50 rounded-lg p-3 hover:bg-yellow-100" onclick="addToCart('cerveza_premium', 3.00)">
+         <div class="flex justify-between items-center">
+          <div>
+           <h4 class="menu-item-name" data-translate="cerveza_premium">Premium</h4>
+           <p class="small-label text-gray-600" data-translate="to_choose">a escoger</p>
+          </div>
+          <div class="price-regular text-yellow-600">
+           3,00€
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Wine & Cava -->
+      <div>
+       <h3 class="subsection-title mb-3 md:mb-4 text-purple-600" data-translate="drinks_wine_cava">🍷 Vinos y Cava</h3>
+       <div class="space-y-3">
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('copa_vino', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="copa_vino">Copa de vino de la casa</h4>
+          <div class="price-regular text-purple-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('lambrusco', 2.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="lambrusco">Copa de Lambrusco</h4>
+          <div class="price-regular text-purple-600">
+           2,50€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('botella_vino', 16.00)">
+         <div class="flex justify-between items-center">
+          <div>
+           <h4 class="menu-item-name" data-translate="botella_vino">Botella de vino</h4>
+           <p class="small-label text-gray-600" data-translate="vino_tipos">(blanco, rosado o tinto) 14€ - 18€</p>
+          </div>
+          <div class="price-regular text-purple-600">
+           16,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('benjamin_cava', 6.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="benjamin_cava">Benjamín Cava</h4>
+          <div class="price-regular text-purple-600">
+           6,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-purple-50 rounded-lg p-3 hover:bg-purple-100" onclick="addToCart('botella_cava', 19.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="botella_cava">Botella de Cava a escoger</h4>
+          <div class="price-regular text-purple-600">
+           19,00€
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Spirits & Cocktails -->
+      <div>
+       <h3 class="subsection-title mb-3 md:mb-4 text-indigo-600" data-translate="drinks_spirits_cocktails">🥃 Licores y Combinados</h3>
+       <div class="space-y-3">
+        <div class="menu-item bg-indigo-50 rounded-lg p-3 hover:bg-indigo-100" onclick="addToCart('martini', 4.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="martini">Martini</h4>
+          <div class="price-regular text-indigo-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-indigo-50 rounded-lg p-3 hover:bg-indigo-100" onclick="addToCart('chupitos', 2.00)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="chupitos">Chupitos</h4>
+          <div class="price-regular text-indigo-600">
+           2,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-indigo-50 rounded-lg p-3 hover:bg-indigo-100" onclick="addToCart('chupito_premium', 4.00)">
+         <div class="flex justify-between items-center">
+          <div>
+           <h4 class="menu-item-name" data-translate="chupito_premium">Chupito Premium</h4>
+           <p class="small-label text-gray-600">(Macallan 12)</p>
+          </div>
+          <div class="price-regular text-indigo-600">
+           4,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-indigo-50 rounded-lg p-3 hover:bg-indigo-100" onclick="addToCart('combinados', 7.00)">
+         <div class="flex justify-between items-center">
+          <div>
+           <h4 class="menu-item-name" data-translate="combinados">Combinados</h4>
+           <p class="small-label text-gray-600" data-translate="combinados_desc">(Whiskey, Ron, Ginebra, Vodka, Tequila)</p>
+          </div>
+          <div class="price-regular text-indigo-600">
+           7,00€
+          </div>
+         </div>
+        </div>
+        <div class="menu-item bg-indigo-50 rounded-lg p-3 hover:bg-indigo-100" onclick="addToCart('suplemento_premium', 1.50)">
+         <div class="flex justify-between items-center">
+          <h4 class="menu-item-name" data-translate="suplemento_premium">Suplemento Premium</h4>
+          <div class="price-regular text-indigo-600">
+           +1,50€
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Desserts -->
+   <section id="desserts" class="w-full mb-8 md:mb-12">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 md:p-8">
+     <h2 class="section-title mb-4 md:mb-6 text-pink-600 flex items-center">
+      <div class="section-icon bg-pink-100">
+       <div class="w-6 h-6 md:w-8 md:h-8 bg-pink-500 rounded-full relative">
+        <div class="absolute top-1 left-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-pink-300 rounded-full"></div>
+        <div class="absolute top-1 right-1 w-1 h-1 md:w-1.5 md:h-1.5 bg-pink-300 rounded-full"></div>
+        <div class="absolute bottom-1 left-2 md:left-3 w-2 md:w-3 h-0.5 md:h-1 bg-pink-300 rounded-full"></div>
+       </div>
+      </div><span data-translate="section_desserts">Postres</span></h2>
+     <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+      <div class="menu-item bg-pink-50 rounded-xl p-3 sm:p-4 hover:bg-pink-100" onclick="addToCart('coulant', 5.50)">
+       <div class="flex justify-between items-center gap-2">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="coulant">Coulant con helado de vainilla</h3>
+        <div class="price-regular text-pink-600 flex-shrink-0">
+         5,50€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-pink-50 rounded-xl p-3 sm:p-4 hover:bg-pink-100" onclick="addToCart('chupito_crema', 2.00)">
+       <div class="flex justify-between items-center gap-2">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="chupito_crema">Chupito de Licor de Crema Catalana</h3>
+        <div class="price-regular text-pink-600 flex-shrink-0">
+         2,00€
+        </div>
+       </div>
+      </div>
+      <div class="menu-item bg-pink-50 rounded-xl p-3 sm:p-4 hover:bg-pink-100" onclick="addToCart('bolleria', 1.50)">
+       <div class="flex justify-between items-center gap-2">
+        <h3 class="menu-item-name flex-1 min-w-0" data-translate="bolleria">Bollería</h3>
+        <div class="price-regular text-pink-600 flex-shrink-0">
+         1,50€
+        </div>
+       </div>
+      </div>
+      <div class="bg-pink-50 rounded-xl p-3 sm:p-4 text-center sm:col-span-2 lg:col-span-3 xl:col-span-1">
+       <h3 class="menu-item-name text-pink-600" data-translate="helados_tartas">Helados y Tartas: Consultar en barra</h3>
+      </div>
+     </div>
+    </div>
+   </section><!-- Contact & Social Media -->
+   <section class="w-full mb-12 relative"><!-- Laurel Decorations for Contact Section -->
+    <div class="laurel-decoration laurel-left" style="--base-rotation: -15deg;">
+     <svg width="60" height="120" viewbox="0 0 60 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M30 10C25 15 25 25 30 30C25 35 25 45 30 50C25 55 25 65 30 70C25 75 25 85 30 90C25 95 25 105 30 110" stroke="#F59E0B" stroke-width="2" fill="none" /> <ellipse cx="28" cy="12" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-60 28 12)" /> <ellipse cx="26" cy="18" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 18)" /> <ellipse cx="25" cy="24" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 24)" /> <ellipse cx="26" cy="32" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 32)" /> <ellipse cx="25" cy="38" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 38)" /> <ellipse cx="26" cy="46" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 46)" /> <ellipse cx="25" cy="52" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 52)" /> <ellipse cx="26" cy="60" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 60)" /> <ellipse cx="25" cy="66" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 66)" /> <ellipse cx="26" cy="74" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 74)" /> <ellipse cx="25" cy="80" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 80)" /> <ellipse cx="26" cy="88" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 88)" /> <ellipse cx="25" cy="94" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 94)" /> <ellipse cx="26" cy="102" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 102)" /> <ellipse cx="28" cy="108" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-60 28 108)" />
+     </svg>
+    </div>
+    <div class="laurel-decoration laurel-right" style="--base-rotation: 15deg;">
+     <svg width="60" height="120" viewbox="0 0 60 120" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M30 10C25 15 25 25 30 30C25 35 25 45 30 50C25 55 25 65 30 70C25 75 25 85 30 90C25 95 25 105 30 110" stroke="#F59E0B" stroke-width="2" fill="none" /> <ellipse cx="28" cy="12" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-60 28 12)" /> <ellipse cx="26" cy="18" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 18)" /> <ellipse cx="25" cy="24" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 24)" /> <ellipse cx="26" cy="32" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 32)" /> <ellipse cx="25" cy="38" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 38)" /> <ellipse cx="26" cy="46" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 46)" /> <ellipse cx="25" cy="52" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 52)" /> <ellipse cx="26" cy="60" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 60)" /> <ellipse cx="25" cy="66" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 66)" /> <ellipse cx="26" cy="74" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 74)" /> <ellipse cx="25" cy="80" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 80)" /> <ellipse cx="26" cy="88" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 88)" /> <ellipse cx="25" cy="94" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-30 25 94)" /> <ellipse cx="26" cy="102" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-45 26 102)" /> <ellipse cx="28" cy="108" rx="6" ry="3" fill="#F59E0B" opacity="0.7" transform="rotate(-60 28 108)" />
+     </svg>
+    </div>
+    <div class="w-full contact-gradient rounded-3xl shadow-2xl p-4 sm:p-6 md:p-8 lg:p-12 text-white relative overflow-hidden"><!-- Animated Background Elements -->
+     <div class="absolute top-4 sm:top-10 left-4 sm:left-10 w-12 h-12 sm:w-20 sm:h-20 bg-white/10 rounded-full blur-xl floating-icon"></div>
+     <div class="absolute bottom-4 sm:bottom-10 right-4 sm:right-10 w-20 h-20 sm:w-32 sm:h-32 bg-white/5 rounded-full blur-2xl floating-icon" style="animation-delay: -1s;"></div>
+     <div class="absolute top-1/2 left-1/4 w-8 h-8 sm:w-16 sm:h-16 bg-white/8 rounded-full blur-lg floating-icon" style="animation-delay: -2s;"></div>
+     <div class="relative z-10 w-full"><!-- Header with Animation -->
+      <div class="text-center mb-6 sm:mb-8 md:mb-12">
+       <div class="inline-block mb-3 sm:mb-4">
+        <div class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 glow-effect">
+         <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white floating-icon" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+         </svg>
+        </div>
+       </div>
+       <h2 class="contact-main-title mb-2 sm:mb-3 md:mb-4" data-translate="contact_title">¡Contáctanos!</h2>
+       <p class="contact-card-subtitle text-white/80 max-w-2xl mx-auto px-4" data-translate="contact_subtitle">Estamos aquí para ayudarte</p>
+       <div class="w-16 sm:w-24 h-1 bg-white/40 mx-auto mt-3 sm:mt-4 rounded-full"></div>
+      </div><!-- Contact Cards Grid -->
+      <div class="w-full space-y-3 sm:space-y-4 md:space-y-6 mb-6 sm:mb-8 md:mb-12"><!-- Phone Card -->
+       <div class="w-full"><a href="tel:+34936582320" class="contact-card flex items-center bg-white/15 backdrop-blur-lg rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 border border-white/20 w-full">
+         <div class="contact-icon w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-xl sm:rounded-2xl flex items-center justify-center mr-3 sm:mr-4 md:mr-6 shadow-lg flex-shrink-0">
+          <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+          </svg>
+         </div>
+         <div class="flex-1 min-w-0">
+          <h3 class="contact-card-title mb-1 sm:mb-1 md:mb-2" data-translate="phone_title">Llámanos</h3>
+          <p class="contact-card-subtitle text-white/70 mb-2 sm:mb-2 md:mb-3" data-translate="phone_subtitle">Reservas y consultas</p>
+          <div class="bg-white/10 rounded-lg sm:rounded-xl p-2 sm:p-2 md:p-3">
+           <p class="contact-info text-sm sm:text-base">+34 936 582 320</p>
+          </div>
+         </div></a>
+       </div><!-- Instagram Card -->
+       <div class="w-full"><a href="https://instagram.com/kartingminilandia" target="_blank" rel="noopener noreferrer" class="contact-card flex items-center bg-white/15 backdrop-blur-lg rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 border border-white/20 w-full">
+         <div class="contact-icon w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 rounded-xl sm:rounded-2xl flex items-center justify-center mr-3 sm:mr-4 md:mr-6 shadow-lg flex-shrink-0">
+          <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+          </svg>
+         </div>
+         <div class="flex-1 min-w-0">
+          <h3 class="contact-card-title mb-1 sm:mb-1 md:mb-2" data-translate="instagram_title">Síguenos</h3>
+          <p class="contact-card-subtitle text-white/70 mb-2 sm:mb-2 md:mb-3" data-translate="instagram_subtitle">Fotos y novedades</p>
+          <div class="bg-white/10 rounded-lg sm:rounded-xl p-2 sm:p-2 md:p-3">
+           <p class="contact-info text-sm sm:text-base">@kartingminilandia</p>
+          </div>
+         </div></a>
+       </div><!-- Website Card -->
+       <div class="w-full"><a href="https://kartingminilandia.com" target="_blank" rel="noopener noreferrer" class="contact-card flex items-center bg-white/15 backdrop-blur-lg rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 border border-white/20 w-full">
+         <div class="contact-icon w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl sm:rounded-2xl flex items-center justify-center mr-3 sm:mr-4 md:mr-6 shadow-lg flex-shrink-0">
+          <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9m0 9c-5 0-9-4-9-9s4-9 9-9" />
+          </svg>
+         </div>
+         <div class="flex-1 min-w-0">
+          <h3 class="contact-card-title mb-1 sm:mb-1 md:mb-2" data-translate="website_title">Nuestra Web</h3>
+          <p class="contact-card-subtitle text-white/70 mb-2 sm:mb-2 md:mb-3" data-translate="website_subtitle">Información completa</p>
+          <div class="bg-white/10 rounded-lg sm:rounded-xl p-2 sm:p-2 md:p-3">
+           <p class="contact-info text-sm sm:text-base">kartingminilandia.com</p>
+          </div>
+         </div></a>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main>
+  <script>
+        // Translations
+        const translations = {
+            es: {
+                subtitle: "Karting • Familia • Amigos",
+                cart_title: "Mi Pedido",
+                cart_selection: "Tu selección",
+                cart_empty: "No hay productos seleccionados",
+                cart_empty_subtitle: "¡Añade algo delicioso! 🍕",
+                total: "Total:",
+                copy_clipboard: "Copiar al portapapeles",
+                clear_cart: "Limpiar lista",
+                nav_pizzas: "Pizzas",
+                nav_grilled: "Brasa",
+                nav_chicken: "Pollos",
+                nav_combos: "Combinados",
+                nav_tapas: "Tapas",
+                nav_sandwiches: "Bocadillos",
+                nav_frankfurts: "Frankfurts",
+                nav_drinks: "Bebidas",
+                nav_desserts: "Postres",
+                featured_title: "🔥 Más Vendidos",
+                extraordinary_product: "PRODUCTO EXTRAORDINARIO",
+                pizza_mediana: "Pizza Mediana",
+                pizza_grande: "Pizza Grande",
+                pizza_familiar: "Pizza Familiar",
+                pizza_desc: "Horno de leña tradicional",
+                pollos_ast: "Pollos a l'ast",
+                pollos_desc: "Cuarto de pollo con guarnición",
+                entrecot_angus: "Entrecot de Angus",
+                entrecot_desc: "260g - 350g a la brasa",
+                bestseller_label: "⭐ #1 Más vendido",
+                wood_oven_label: "🍕 Horno de leña",
+                grilled_label: "🔥 A la brasa",
+                to_choose: "a escoger",
+                fresh_squeezed: "Recién exprimido",
+                section_pizzas: "Pizzas",
+                wood_oven: "Horno de leña",
+                section_grilled: "Barbacoa",
+                with_garnish: "Con guarnición",
+                butifarra: "Butifarra",
+                churrasco_ternera: "Churrasco de ternera",
+                entrana: "Entraña",
+                panceta_chistorra: "Panceta y chistorra",
+                brocheta_pollo: "Brocheta de pollo o pavo",
+                section_chicken: "Pollos",
+                weekends_holidays: "Fines de semana y festivos",
+                section_combos: "Combinados",
+                lomo_patatas: "Lomo + Patatas",
+                libritos_lomo: "Libritos de lomo con jamón y queso + Patatas",
+                hamburguesa_patatas: "Hamburguesa + Patatas",
+                pinchos_patatas: "Pinchos + Patatas",
+                escalopa_patatas: "Escalopa de pollo + Patatas",
+                ensalada: "Ensalada",
+                section_tapas: "Tapas y Raciones",
+                croqueta_chuleton: "Croqueta de chuletón",
+                croqueta_pollo: "Croqueta de pollo",
+                croqueta_jamon: "Croqueta de jamón",
+                croqueta_cocido: "Croqueta de cocido",
+                queso_manchego: "Queso manchego",
+                jamon_iberico: "Jamón ibérico",
+                alitas_pollo: "Alitas de pollo",
+                patatas_fritas: "Patatas fritas",
+                tequeños: "Tequeños",
+                salchipapas: "Salchipapas",
+                fingers_pollo: "Fingers de pollo o queso",
+                pincho_moruno: "Pincho moruno",
+                patatas_bravas: "Patatas bravas",
+                pan_tomate: "Pan con tomate",
+                pincho_tortilla: "Pincho de tortilla",
+                pimientos_padron: "Pimientos del Padrón",
+                conservas_title: "Conservas",
+                olivas_hueso: "Olivas con hueso",
+                olivas_anchoa: "Olivas con anchoa",
+                navajas: "Navajas",
+                mejillones: "Mejillones",
+                calamares_tinta: "Calamares en su tinta",
+                section_frankfurts: "Frankfurts",
+                frankfurt_vegano: "Frankfurt Vegano",
+                pikantwurst: "Pikantwurst",
+                pulled_pork: "Pulled Pork",
+                frankfurt_xl: "Frankfurt XL",
+                bratwurst: "Bratwurst",
+                cervela: "Cervela",
+                cervela_xl: "Cervela XL",
+                section_sandwiches: "Bocadillos",
+                sandwiches_hot: "Calientes",
+                sandwiches_cold: "Fríos",
+                bocadillo_lomo: "Lomo",
+                bocadillo_butifarra: "Butifarra",
+                bocadillo_panceta: "Panceta o chistorra",
+                hamburguesa_doble: "Hamburguesa doble",
+                hamburguesa_desc: "(ternera o vegana)",
+                bocadillo_escalopa: "Escalopa",
+                bocadillo_bacon: "Bacon",
+                bocadillo_tortilla: "Tortilla",
+                tortilla_patata: "Tortilla de patata",
+                bikini: "Bikini",
+                jamon_serrano: "Jamón serrano",
+                jamon_york: "Jamón york",
+                bocadillo_queso: "Queso manchego",
+                fuet: "Fuet",
+                chorizo: "Chorizo",
+                pavo: "Pavo",
+                atun: "Atún",
+                nocilla: "Nocilla",
+                section_drinks: "Bebidas",
+                drinks_non_alcoholic: "Sin Alcohol",
+                drinks_coffee: "Cafés e Infusiones",
+                drinks_beer: "Cervezas",
+                drinks_wine_cava: "Vinos y Cava",
+                drinks_spirits_cocktails: "Licores y Combinados",
+                agua: "Agua",
+                refrescos: "Refrescos",
+                vichy: "Vichy",
+                cacaolat: "Cacaolat",
+                zumo: "Zumo",
+                zumo_naranja: "Zumo de naranja",
+                red_bull: "Red Bull",
+                espresso: "Espresso",
+                cortado: "Cortado",
+                americano: "Americano",
+                cafe_leche: "Café con leche",
+                infusiones: "Infusiones",
+                cafe_licor: "Café + Licor",
+                cafe_leche_licor: "Café con leche + Licor",
+                caña: "Caña",
+                copa: "Copa",
+                jarra: "Jarra",
+                clara: "Clara",
+                mediana: "Mediana",
+                mediana_00: "Mediana 0,0",
+                cerveza_premium: "Premium",
+                copa_vino: "Copa de vino de la casa",
+                lambrusco: "Copa de Lambrusco",
+                botella_vino: "Botella de vino",
+                vino_tipos: "(blanco, rosado o tinto)",
+                benjamin_cava: "Benjamín Cava",
+                botella_cava: "Botella de Cava a escoger",
+                martini: "Martini",
+                chupitos: "Chupitos",
+                chupito_premium: "Chupito Premium",
+                combinados: "Combinados",
+                combinados_desc: "(Whiskey, Ron, Ginebra, Vodka, Tequila)",
+                suplemento_premium: "Suplemento Premium",
+                section_desserts: "Postres",
+                desserts_others: "Postres y Otros",
+                coulant: "Coulant con helado de vainilla",
+                chupito_crema: "Chupito de Licor de Crema Catalana",
+                bolleria: "Bollería",
+                patatas_lays: "Patatas Lays",
+                cacahuetes: "Cacahuetes",
+                helados_tartas: "Helados y Tartas: Consultar en barra",
+                footer_thanks: "¡Gracias por visitarnos!",
+                footer_experience: "La mejor experiencia gastronómica en el circuito",
+                footer_subtitle: "🏎️ Velocidad en la cocina • 👨‍👩‍👧‍👦 Diversión en familia • 👫 Momentos con amigos",
+                search_placeholder: "Buscar productos...",
+                contact_title: "¡Contáctanos!",
+                contact_subtitle: "Estamos aquí para ayudarte",
+                phone_title: "Llámanos",
+                phone_subtitle: "Reservas y consultas",
+                instagram_title: "Síguenos",
+                instagram_subtitle: "Fotos y novedades",
+                website_title: "Nuestra Web",
+                website_subtitle: "Información completa",
+                contact_hours: "Consulta nuestra web oficial",
+                click_to_see_varieties: "👆 Haz clic para ver variedades disponibles",
+                pizza_varieties: "Variedades Disponibles:",
+                pizza_peperoni: "PEPERONI",
+                pizza_peperoni_desc: "Tomate, mozzarella y peperoni",
+                pizza_margarita: "MARGARITA", 
+                pizza_margarita_desc: "Tomate, mozzarella y orégano",
+                pizza_barbacoa: "BARBACOA",
+                pizza_barbacoa_desc: "Salsa barbacoa, mozzarella, cebolla, bacon y carne de cerdo",
+                pizza_jamon_cheddar: "JAMÓN COCIDO Y CHEDDAR",
+                pizza_jamon_cheddar_desc: "Tomate, mozzarella, queso cheddar y jamón cocido",
+                pizza_atun: "ATÚN",
+                pizza_atun_desc: "Tomate, mozzarella, atún y aceitunas verdes",
+                pizza_vegana: "VEGANA",
+                pizza_vegana_desc: "Tomate, queso vegano, cebolla, pimiento rojo y amarillo, calabacín, champiñón y espinacas",
+                pizza_bacon_portobello: "BACON Y PORTOBELLO",
+                pizza_bacon_portobello_desc: "Tomate, mozzarella, queso curado, bacon y champiñones Portobello",
+                pizza_cuatro_quesos: "CUATRO QUESOS",
+                pizza_cuatro_quesos_desc: "Tomate, mozzarella, queso cheddar, queso azul, queso emmental y queso de cabra",
+                order_copied: "¡Pedido copiado!",
+                copy_error: "Error al copiar",
+                no_products_list: "No hay productos en la lista",
+                order_copied_modal: "¡Pedido Copiado!",
+                share_now_in: "Ahora puedes compartirlo en:",
+                whatsapp_label: "WhatsApp",
+                email_label: "Email", 
+                telegram_label: "Telegram",
+                close_button: "Cerrar"
+            },
+            ca: {
+                subtitle: "Karting • Família • Amics",
+                cart_title: "La Meva Comanda",
+                cart_selection: "La teva selecció",
+                cart_empty: "No hi ha productes seleccionats",
+                cart_empty_subtitle: "Afegeix alguna cosa deliciosa! 🍕",
+                total: "Total:",
+                copy_clipboard: "Copiar al porta-retalls",
+                clear_cart: "Netejar llista",
+                nav_pizzas: "Pizzes",
+                nav_grilled: "Brasa",
+                nav_chicken: "Pollastres",
+                nav_combos: "Combinats",
+                nav_tapas: "Tapes",
+                nav_sandwiches: "Entrepans",
+                nav_frankfurts: "Frankfurts",
+                nav_drinks: "Begudes",
+                nav_desserts: "Postres",
+                featured_title: "🔥 Més Venuts",
+                extraordinary_product: "PRODUCTE EXTRAORDINARI",
+                pizza_mediana: "Pizza Mitjana",
+                pizza_grande: "Pizza Gran",
+                pizza_familiar: "Pizza Familiar",
+                pizza_desc: "Forn de llenya tradicional",
+                pollos_ast: "Pollastres a l'ast",
+                pollos_desc: "Quart de pollastre amb guarnició",
+                entrecot_angus: "Entrecot d'Angus",
+                entrecot_desc: "260g - 350g a la brasa",
+                bestseller_label: "#1 Més venut",
+                wood_oven_label: "Forn de llenya",
+                grilled_label: "A la brasa",
+                to_choose: "a escollir",
+                fresh_squeezed: "Acabat d'esprémer",
+                section_pizzas: "Pizzes",
+                wood_oven: "Forn de llenya",
+                section_grilled: "Barbacoa",
+                with_garnish: "Amb guarnició",
+                butifarra: "Botifarra",
+                churrasco_ternera: "Xurrasco de vedella",
+                entrana: "Entranya",
+                panceta_chistorra: "Panxeta i xistorra",
+                brocheta_pollo: "Broqueta de pollastre o gall dindi",
+                section_chicken: "Pollastres",
+                weekends_holidays: "Caps de setmana i festius",
+                section_combos: "Combinats",
+                lomo_patatas: "Llom + Patates",
+                libritos_lomo: "Llibrets de llom amb pernil i formatge + Patates",
+                hamburguesa_patatas: "Hamburguesa + Patates",
+                pinchos_patatas: "Pinxos + Patates",
+                escalopa_patatas: "Escalopa de pollastre + Patates",
+                ensalada: "Amanida",
+                section_tapas: "Tapes i Racions",
+                croqueta_chuleton: "Croqueta de chuletón",
+                croqueta_pollo: "Croqueta de pollastre",
+                croqueta_jamon: "Croqueta de pernil",
+                croqueta_cocido: "Croqueta de cocido",
+                queso_manchego: "Formatge manxec",
+                jamon_iberico: "Pernil ibèric",
+                alitas_pollo: "Aletes de pollastre",
+                patatas_fritas: "Patates fregides",
+                tequeños: "Tequeños",
+                salchipapas: "Salchipapas",
+                fingers_pollo: "Fingers de pollastre o formatge",
+                pincho_moruno: "Pinxo moro",
+                patatas_bravas: "Patates braves",
+                pan_tomate: "Pa amb tomàquet",
+                pincho_tortilla: "Pinxo de truita",
+                pimientos_padron: "Pebrots del Padrón",
+                conservas_title: "Conserves",
+                olivas_hueso: "Olives amb pinyol",
+                olivas_anchoa: "Olives amb anxova",
+                navajas: "Navalles",
+                mejillones: "Musclos",
+                calamares_tinta: "Calamars en la seva tinta",
+                section_frankfurts: "Frankfurts",
+                frankfurt_vegano: "Frankfurt Vegà",
+                pikantwurst: "Pikantwurst",
+                pulled_pork: "Pulled Pork",
+                frankfurt_xl: "Frankfurt XL",
+                bratwurst: "Bratwurst",
+                cervela: "Cervela",
+                cervela_xl: "Cervela XL",
+                section_sandwiches: "Entrepans",
+                sandwiches_hot: "Calents",
+                sandwiches_cold: "Freds",
+                bocadillo_lomo: "Llom",
+                bocadillo_butifarra: "Botifarra",
+                bocadillo_panceta: "Panxeta o xistorra",
+                hamburguesa_doble: "Hamburguesa doble",
+                hamburguesa_desc: "(vedella o vegana)",
+                bocadillo_escalopa: "Escalopa",
+                bocadillo_bacon: "Bacon",
+                bocadillo_tortilla: "Truita",
+                tortilla_patata: "Truita de patata",
+                bikini: "Bikini",
+                jamon_serrano: "Pernil serrano",
+                jamon_york: "Pernil york",
+                bocadillo_queso: "Formatge manxec",
+                fuet: "Fuet",
+                chorizo: "Xoriço",
+                pavo: "Gall dindi",
+                atun: "Tonyina",
+                nocilla: "Nocilla",
+                section_drinks: "Begudes",
+                drinks_non_alcoholic: "Sense Alcohol",
+                drinks_coffee: "Cafès i Infusions",
+                drinks_beer: "Cerveses",
+                drinks_wine_cava: "Vins i Cava",
+                drinks_spirits_cocktails: "Licors i Combinats",
+                agua: "Aigua",
+                refrescos: "Refrescos",
+                vichy: "Vichy",
+                cacaolat: "Cacaolat",
+                zumo: "Suc",
+                zumo_naranja: "Suc de taronja",
+                red_bull: "Red Bull",
+                espresso: "Espresso",
+                cortado: "Tallat",
+                americano: "Americà",
+                cafe_leche: "Cafè amb llet",
+                infusiones: "Infusions",
+                cafe_licor: "Cafè + Licor",
+                cafe_leche_licor: "Cafè amb llet + Licor",
+                caña: "Canya",
+                copa: "Copa",
+                jarra: "Gerra",
+                clara: "Clara",
+                mediana: "Mitjana",
+                mediana_00: "Mitjana 0,0",
+                cerveza_premium: "Premium",
+                copa_vino: "Copa de vi de la casa",
+                lambrusco: "Copa de Lambrusco",
+                botella_vino: "Ampolla de vi",
+                vino_tipos: "(blanc, rosat o negre)",
+                benjamin_cava: "Benjamín Cava",
+                botella_cava: "Ampolla de Cava a escollir",
+                martini: "Martini",
+                chupitos: "Xupitos",
+                chupito_premium: "Xupito Premium",
+                combinados: "Combinats",
+                combinados_desc: "(Whiskey, Rom, Ginebra, Vodka, Tequila)",
+                suplemento_premium: "Suplement Premium",
+                section_desserts: "Postres",
+                desserts_others: "Postres i Altres",
+                coulant: "Coulant amb gelat de vainilla",
+                chupito_crema: "Xupito de Licor de Crema Catalana",
+                bolleria: "Brioixeria",
+                patatas_lays: "Patates Lays",
+                cacahuetes: "Cacauets",
+                helados_tartas: "Gelats i Pastissos: Consultar a la barra",
+                footer_thanks: "Gràcies per visitar-nos!",
+                footer_experience: "La millor experiència gastronòmica al circuit",
+                footer_subtitle: "🏎️ Velocitat a la cuina • 👨‍👩‍👧‍👦 Diversió en família • 👫 Moments amb amics",
+                search_placeholder: "Cercar productes...",
+                contact_title: "Contacta'ns!",
+                contact_subtitle: "Som aquí per ajudar-te",
+                phone_title: "Truca'ns",
+                phone_subtitle: "Reserves i consultes",
+                instagram_title: "Segueix-nos",
+                instagram_subtitle: "Fotos i novetats",
+                website_title: "La Nostra Web",
+                website_subtitle: "Informació completa",
+                contact_hours: "Consulta la nostra web oficial",
+                click_to_see_varieties: "👆 Fes clic per veure varietats disponibles",
+                pizza_varieties: "Varietats Disponibles:",
+                pizza_peperoni: "PEPERONI",
+                pizza_peperoni_desc: "Tomàquet, mozzarella i peperoni",
+                pizza_margarita: "MARGARITA",
+                pizza_margarita_desc: "Tomàquet, mozzarella i orenga",
+                pizza_barbacoa: "BARBACOA",
+                pizza_barbacoa_desc: "Salsa barbacoa, mozzarella, ceba, bacon i carn de porc",
+                pizza_jamon_cheddar: "PERNIL CUIT I CHEDDAR",
+                pizza_jamon_cheddar_desc: "Tomàquet, mozzarella, formatge cheddar i pernil cuit",
+                pizza_atun: "TONYINA",
+                pizza_atun_desc: "Tomàquet, mozzarella, tonyina i olives verdes",
+                pizza_vegana: "VEGANA",
+                pizza_vegana_desc: "Tomàquet, formatge vegà, ceba, pebrot vermell i groc, carbassó, xampinyó i espinacs",
+                pizza_bacon_portobello: "BACON I PORTOBELLO",
+                pizza_bacon_portobello_desc: "Tomàquet, mozzarella, formatge curat, bacon i xampinyons Portobello",
+                pizza_cuatro_quesos: "QUATRE FORMATGES",
+                pizza_cuatro_quesos_desc: "Tomàquet, mozzarella, formatge cheddar, formatge blau, formatge emmental i formatge de cabra",
+                order_copied: "Comanda copiada!",
+                copy_error: "Error en copiar",
+                no_products_list: "No hi ha productes a la llista",
+                order_copied_modal: "Comanda Copiada!",
+                share_now_in: "Ara pots compartir-la a:",
+                whatsapp_label: "WhatsApp",
+                email_label: "Email",
+                telegram_label: "Telegram", 
+                close_button: "Tancar"
+            },
+            en: {
+                subtitle: "Karting • Family • Friends",
+                cart_title: "My Order",
+                cart_selection: "Your selection",
+                cart_empty: "No products selected",
+                cart_empty_subtitle: "Add something delicious! 🍕",
+                total: "Total:",
+                copy_clipboard: "Copy to clipboard",
+                clear_cart: "Clear list",
+                nav_pizzas: "Pizzas",
+                nav_grilled: "Grilled",
+                nav_chicken: "Chicken",
+                nav_combos: "Combos",
+                nav_tapas: "Tapas",
+                nav_sandwiches: "Sandwiches",
+                nav_frankfurts: "Frankfurts",
+                nav_drinks: "Drinks",
+                nav_desserts: "Desserts",
+                featured_title: "🔥 Best Sellers",
+                extraordinary_product: "EXTRAORDINARY PRODUCT",
+                pizza_mediana: "Medium Pizza",
+                pizza_grande: "Large Pizza",
+                pizza_familiar: "Family Pizza",
+                pizza_desc: "Traditional wood-fired oven",
+                pollos_ast: "Roasted Chicken",
+                pollos_desc: "Quarter chicken with garnish",
+                entrecot_angus: "Angus Ribeye",
+                entrecot_desc: "260g - 350g grilled",
+                bestseller_label: "#1 Best seller",
+                wood_oven_label: "Wood oven",
+                grilled_label: "Grilled",
+                to_choose: "to choose",
+                fresh_squeezed: "Freshly squeezed",
+                section_pizzas: "Pizzas",
+                wood_oven: "Wood oven",
+                section_grilled: "Grilled",
+                with_garnish: "With garnish",
+                butifarra: "Butifarra Sausage",
+                churrasco_ternera: "Beef Churrasco",
+                entrana: "Skirt Steak",
+                panceta_chistorra: "Bacon and Chistorra",
+                brocheta_pollo: "Chicken or Turkey Skewer",
+                section_chicken: "Chicken",
+                weekends_holidays: "Weekends and holidays",
+                section_combos: "Combos",
+                lomo_patatas: "Pork Loin + Potatoes",
+                libritos_lomo: "Pork Loin with Ham and Cheese + Potatoes",
+                hamburguesa_patatas: "Hamburger + Potatoes",
+                pinchos_patatas: "Skewers + Potatoes",
+                escalopa_patatas: "Chicken Escalope + Potatoes",
+                ensalada: "Salad",
+                section_tapas: "Tapas & Portions",
+                croqueta_chuleton: "Ribeye Croquette",
+                croqueta_pollo: "Chicken Croquette",
+                croqueta_jamon: "Ham Croquette",
+                croqueta_cocido: "Stew Croquette",
+                queso_manchego: "Manchego Cheese",
+                jamon_iberico: "Iberian Ham",
+                alitas_pollo: "Chicken Wings",
+                patatas_fritas: "French Fries",
+                tequeños: "Tequeños",
+                salchipapas: "Salchipapas",
+                fingers_pollo: "Chicken or Cheese Fingers",
+                pincho_moruno: "Moorish Skewer",
+                patatas_bravas: "Patatas Bravas",
+                pan_tomate: "Bread with Tomato",
+                pincho_tortilla: "Tortilla Slice",
+                pimientos_padron: "Padrón Peppers",
+                conservas_title: "Preserves",
+                olivas_hueso: "Olives with pit",
+                olivas_anchoa: "Olives with anchovy",
+                navajas: "Razor clams",
+                mejillones: "Mussels",
+                calamares_tinta: "Squid in ink",
+                section_frankfurts: "Frankfurts",
+                frankfurt_vegano: "Vegan Frankfurt",
+                pikantwurst: "Pikantwurst",
+                pulled_pork: "Pulled Pork",
+                frankfurt_xl: "Frankfurt XL",
+                bratwurst: "Bratwurst",
+                cervela: "Cervela",
+                cervela_xl: "Cervela XL",
+                section_sandwiches: "Sandwiches",
+                sandwiches_hot: "Hot",
+                sandwiches_cold: "Cold",
+                bocadillo_lomo: "Pork Loin",
+                bocadillo_butifarra: "Butifarra",
+                bocadillo_panceta: "Bacon or Chistorra",
+                hamburguesa_doble: "Double Hamburger",
+                hamburguesa_desc: "(beef or vegan)",
+                bocadillo_escalopa: "Escalope",
+                bocadillo_bacon: "Bacon",
+                bocadillo_tortilla: "Tortilla",
+                tortilla_patata: "Potato Tortilla",
+                bikini: "Bikini",
+                jamon_serrano: "Serrano Ham",
+                jamon_york: "York Ham",
+                bocadillo_queso: "Manchego Cheese",
+                fuet: "Fuet",
+                chorizo: "Chorizo",
+                pavo: "Turkey",
+                atun: "Tuna",
+                nocilla: "Nocilla",
+                section_drinks: "Drinks",
+                drinks_non_alcoholic: "Non-Alcoholic",
+                drinks_coffee: "Coffee & Teas",
+                drinks_beer: "Beer",
+                drinks_wine_cava: "Wine & Cava",
+                drinks_spirits_cocktails: "Spirits & Cocktails",
+                agua: "Water",
+                refrescos: "Soft Drinks",
+                vichy: "Vichy",
+                cacaolat: "Cacaolat",
+                zumo: "Juice",
+                zumo_naranja: "Orange Juice",
+                red_bull: "Red Bull",
+                espresso: "Espresso",
+                cortado: "Cortado",
+                americano: "Americano",
+                cafe_leche: "Coffee with Milk",
+                infusiones: "Herbal Teas",
+                cafe_licor: "Coffee + Liqueur",
+                cafe_leche_licor: "Coffee with Milk + Liqueur",
+                caña: "Draft Beer",
+                copa: "Beer Glass",
+                jarra: "Beer Mug",
+                clara: "Shandy",
+                mediana: "Medium Beer",
+                mediana_00: "Medium 0.0",
+                cerveza_premium: "Premium",
+                copa_vino: "House wine glass",
+                lambrusco: "Lambrusco glass",
+                botella_vino: "Wine bottle",
+                vino_tipos: "(white, rosé or red)",
+                benjamin_cava: "Benjamín Cava",
+                botella_cava: "Cava bottle to choose",
+                martini: "Martini",
+                chupitos: "Shots",
+                chupito_premium: "Premium Shot",
+                combinados: "Mixed Drinks",
+                combinados_desc: "(Whiskey, Rum, Gin, Vodka, Tequila)",
+                suplemento_premium: "Premium Supplement",
+                section_desserts: "Desserts",
+                desserts_others: "Desserts & Others",
+                coulant: "Coulant with vanilla ice cream",
+                chupito_crema: "Crema Catalana Liqueur Shot",
+                bolleria: "Pastries",
+                patatas_lays: "Lays Chips",
+                cacahuetes: "Peanuts",
+                helados_tartas: "Ice Cream & Cakes: Ask at the bar",
+                footer_thanks: "Thank you for visiting us!",
+                footer_experience: "The best gastronomic experience at the circuit",
+                footer_subtitle: "🏎️ Speed in the kitchen • 👨‍👩‍👧‍👦 Family fun • 👫 Moments with friends",
+                search_placeholder: "Search products...",
+                contact_title: "Contact Us!",
+                contact_subtitle: "We're here to help you",
+                phone_title: "Call Us",
+                phone_subtitle: "Reservations and inquiries",
+                instagram_title: "Follow Us",
+                instagram_subtitle: "Photos and news",
+                website_title: "Our Website",
+                website_subtitle: "Complete information",
+                contact_hours: "Check our official website",
+                click_to_see_varieties: "👆 Click to see available varieties",
+                pizza_varieties: "Available Varieties:",
+                pizza_peperoni: "PEPPERONI",
+                pizza_peperoni_desc: "Tomato, mozzarella and pepperoni",
+                pizza_margarita: "MARGHERITA",
+                pizza_margarita_desc: "Tomato, mozzarella and oregano",
+                pizza_barbacoa: "BARBECUE",
+                pizza_barbacoa_desc: "Barbecue sauce, mozzarella, onion, bacon and pork",
+                pizza_jamon_cheddar: "HAM AND CHEDDAR",
+                pizza_jamon_cheddar_desc: "Tomato, mozzarella, cheddar cheese and cooked ham",
+                pizza_atun: "TUNA",
+                pizza_atun_desc: "Tomato, mozzarella, tuna and green olives",
+                pizza_vegana: "VEGAN",
+                pizza_vegana_desc: "Tomato, vegan cheese, onion, red and yellow pepper, zucchini, mushroom and spinach",
+                pizza_bacon_portobello: "BACON AND PORTOBELLO",
+                pizza_bacon_portobello_desc: "Tomato, mozzarella, aged cheese, bacon and Portobello mushrooms",
+                pizza_cuatro_quesos: "FOUR CHEESES",
+                pizza_cuatro_quesos_desc: "Tomato, mozzarella, cheddar cheese, blue cheese, emmental cheese and goat cheese",
+                order_copied: "Order copied!",
+                copy_error: "Copy error",
+                no_products_list: "No products in the list",
+                order_copied_modal: "Order Copied!",
+                share_now_in: "Now you can share it on:",
+                whatsapp_label: "WhatsApp",
+                email_label: "Email",
+                telegram_label: "Telegram",
+                close_button: "Close"
+            }
+        };
+
+        // State
+        let currentLanguage = 'es';
+        let cartItems = [];
+        let isCartOpen = false;
+
+        // Language functions
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            const langIndicators = { es: 'ES', ca: 'CA', en: 'EN' };
+            document.getElementById('langIndicator').textContent = langIndicators[lang];
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update search placeholder
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput && translations[lang] && translations[lang].search_placeholder) {
+                searchInput.placeholder = translations[lang].search_placeholder;
+            }
+            
+            toggleLanguageDropdown();
+            updateCartDisplay();
+            
+            // Rebuild search index for new language
+            buildSearchIndex();
+        }
+
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            
+            if (dropdown.classList.contains('opacity-0')) {
+                dropdown.classList.remove('opacity-0', 'invisible', 'translate-y-2');
+                dropdown.classList.add('opacity-100', 'visible', 'translate-y-0');
+            } else {
+                dropdown.classList.add('opacity-0', 'invisible', 'translate-y-2');
+                dropdown.classList.remove('opacity-100', 'visible', 'translate-y-0');
+            }
+        }
+
+        // Cart functions
+        function addToCart(itemKey, price) {
+            console.log('=== INICIO addToCart ===');
+            console.log('itemKey:', itemKey);
+            console.log('price:', price);
+            
+            const itemName = translations[currentLanguage][itemKey] || itemKey;
+            const existingItem = cartItems.find(item => item.key === itemKey);
+            
+            console.log('itemName:', itemName);
+            console.log('existingItem:', existingItem);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+                console.log('Item existente actualizado. Nueva cantidad:', existingItem.quantity);
+            } else {
+                const newItem = {
+                    key: itemKey,
+                    name: itemName,
+                    price: price,
+                    quantity: 1
+                };
+                cartItems.push(newItem);
+                console.log('Nuevo item añadido:', newItem);
+            }
+            
+            console.log('cartItems después de añadir:', cartItems);
+            
+            // Animación del botón del carrito al añadir producto
+            const cartButton = document.getElementById('cartButton');
+            const cartCount = document.getElementById('cartCount');
+            
+            // Animación de "rebote" del botón
+            anime({
+                targets: cartButton,
+                scale: [1, 1.2, 1],
+                duration: 300,
+                easing: 'easeOutBack'
+            });
+            
+            // Animación del contador
+            anime({
+                targets: cartCount,
+                scale: [1, 1.5, 1],
+                backgroundColor: ['#ef4444', '#22c55e', '#ef4444'],
+                duration: 500,
+                easing: 'easeOutElastic(1, .8)'
+            });
+            
+            // Efecto de pulso
+            showCartPulse();
+            
+            updateCartDisplay();
+            console.log('=== FIN addToCart ===');
+        }
+
+        function removeFromCart(itemKey) {
+            const itemIndex = cartItems.findIndex(item => item.key === itemKey);
+            if (itemIndex > -1) {
+                if (cartItems[itemIndex].quantity > 1) {
+                    cartItems[itemIndex].quantity -= 1;
+                } else {
+                    cartItems.splice(itemIndex, 1);
+                }
+            }
+            updateCartDisplay();
+            
+            // Prevent event from bubbling up to close cart
+            if (event) {
+                event.stopPropagation();
+            }
+        }
+
+        function updateCartDisplay() {
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            console.log('=== INICIO updateCartDisplay ===');
+            console.log('cartItems:', cartItems);
+            console.log('cartItems.length:', cartItems.length);
+            
+            // Limpiar completamente el contenedor
+            cartItemsContainer.innerHTML = '';
+            
+            if (cartItems.length === 0) {
+                console.log('Carrito vacío - mostrando mensaje');
+                const emptyMessage = translations[currentLanguage].cart_empty || "No hay productos seleccionados";
+                const emptySubtitle = translations[currentLanguage].cart_empty_subtitle || "¡Añade algo delicioso! 🍕";
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center py-8">
+                        <p class="text-gray-600">${emptyMessage}</p>
+                        <p class="text-gray-500 text-sm mt-2">${emptySubtitle}</p>
+                    </div>
+                `;
+                cartCount.classList.add('hidden');
+                cartTotal.textContent = '0,00€';
+                return;
+            }
+            
+            console.log('Carrito con items - generando HTML');
+            
+            let total = 0;
+            let totalItems = 0;
+            
+            // Crear elementos uno por uno
+            cartItems.forEach((item, index) => {
+                console.log(`Procesando item ${index}:`, item);
+                
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                totalItems += item.quantity;
+                
+                // Update item name with current language
+                const currentName = translations[currentLanguage][item.key] || item.name;
+                
+                // Crear elemento div
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'bg-white border border-gray-200 p-3 rounded-xl shadow-sm mb-3';
+                itemDiv.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1 min-w-0 pr-3">
+                            <h4 class="font-semibold text-gray-800 mb-1 text-sm">${currentName}</h4>
+                            <div class="text-xs text-gray-600">
+                                ${item.price.toFixed(2)}€ × ${item.quantity} = ${itemTotal.toFixed(2)}€
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart('${item.key}')" class="text-red-500 hover:text-red-700 p-1 rounded flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                
+                // Añadir al contenedor
+                cartItemsContainer.appendChild(itemDiv);
+                console.log(`Item ${index} añadido al DOM`);
+            });
+            
+            console.log('Actualizando contadores');
+            console.log('Total items:', totalItems);
+            console.log('Total precio:', total);
+            
+            cartCount.textContent = totalItems;
+            cartCount.classList.remove('hidden');
+            cartTotal.textContent = total.toFixed(2) + '€';
+            
+            console.log('=== FIN updateCartDisplay ===');
+            console.log('Contenido final del contenedor:', cartItemsContainer.innerHTML);
+        }
+
+        function toggleCart() {
+            const cartSidebar = document.getElementById('cartSidebar');
+            const languageSelector = document.getElementById('languageSelector');
+            const cartButton = document.getElementById('cartButton');
+            isCartOpen = !isCartOpen;
+            
+            console.log('toggleCart llamado. isCartOpen:', isCartOpen);
+            
+            // Animación del botón del carrito con efecto centrifugadora
+            anime({
+                targets: cartButton,
+                scale: [1, 0.9, 1.1, 1],
+                duration: 600,
+                easing: 'easeOutElastic(1, .8)'
+            });
+            
+            // Animación del icono del carrito - CENTRIFUGADORA INTENSA
+            anime({
+                targets: cartButton.querySelector('svg'),
+                rotate: [0, 1080], // 3 vueltas completas (360 * 3)
+                scale: [1, 1.2, 0.8, 1.1, 1],
+                duration: 800,
+                easing: 'easeOutCubic'
+            });
+            
+            if (isCartOpen) {
+                console.log('Abriendo carrito');
+                
+                // Animación de apertura del sidebar
+                cartSidebar.classList.remove('translate-x-full');
+                anime({
+                    targets: cartSidebar,
+                    translateX: ['100%', '0%'],
+                    duration: 500,
+                    easing: 'easeOutCubic'
+                });
+                
+                // Animación del contenido del carrito con delay
+                anime({
+                    targets: cartSidebar.querySelectorAll('.p-4, .p-6'),
+                    opacity: [0, 1],
+                    translateX: [30, 0],
+                    delay: anime.stagger(100, {start: 200}),
+                    duration: 400,
+                    easing: 'easeOutCubic'
+                });
+                
+                // Ocultar selector de idioma cuando el carrito está abierto
+                languageSelector.classList.add('opacity-0', 'pointer-events-none');
+                
+            } else {
+                console.log('Cerrando carrito');
+                
+                // Animación de cierre del sidebar
+                anime({
+                    targets: cartSidebar,
+                    translateX: ['0%', '100%'],
+                    duration: 400,
+                    easing: 'easeInCubic',
+                    complete: () => {
+                        cartSidebar.classList.add('translate-x-full');
+                    }
+                });
+                
+                // Mostrar selector de idioma cuando el carrito se cierra
+                setTimeout(() => {
+                    languageSelector.classList.remove('opacity-0', 'pointer-events-none');
+                }, 200);
+            }
+        }
+
+        function clearCart() {
+            cartItems = [];
+            updateCartDisplay();
+            showNotification(translations[currentLanguage].clear_cart.replace('🗑️ ', ''), 'success');
+        }
+
+        function copyToClipboard() {
+            if (cartItems.length === 0) {
+                const message = translations[currentLanguage] && translations[currentLanguage].no_products_list 
+                    ? translations[currentLanguage].no_products_list 
+                    : 'No hay productos en la lista';
+                showNotification(message, 'error');
+                return;
+            }
+            
+            let orderText = '🏁 PEDIDO KARTA 🏁\n\n';
+            let total = 0;
+            
+            cartItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                const currentName = translations[currentLanguage][item.key] || item.name;
+                orderText += `${currentName} x${item.quantity} - ${itemTotal.toFixed(2)}€\n`;
+            });
+            
+            orderText += `\n💰 TOTAL: ${total.toFixed(2)}€`;
+            
+            navigator.clipboard.writeText(orderText).then(() => {
+                const message = translations[currentLanguage] && translations[currentLanguage].order_copied 
+                    ? translations[currentLanguage].order_copied 
+                    : '¡Pedido copiado!';
+                showNotification(message, 'success');
+                showShareAnimation();
+            }).catch(() => {
+                const message = translations[currentLanguage] && translations[currentLanguage].copy_error 
+                    ? translations[currentLanguage].copy_error 
+                    : 'Error al copiar';
+                showNotification(message, 'error');
+            });
+        }
+
+        function showShareAnimation() {
+            // Create share animation overlay
+            const shareOverlay = document.createElement('div');
+            shareOverlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            shareOverlay.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 mx-4 max-w-sm w-full text-center shadow-2xl transform scale-0">
+                    <div class="mb-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2" data-translate="order_copied_modal">¡Pedido Copiado!</h3>
+                        <p class="text-gray-600 text-sm" data-translate="share_now_in">Ahora puedes compartirlo en:</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <button onclick="shareViaWhatsApp()" class="share-btn flex flex-col items-center p-3 rounded-xl bg-green-50 hover:bg-green-100 transition-colors">
+                            <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mb-2">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.63z"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-medium text-gray-700" data-translate="whatsapp_label">WhatsApp</span>
+                        </button>
+                        
+                        <button onclick="shareViaEmail()" class="share-btn flex flex-col items-center p-3 rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors">
+                            <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mb-2">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-medium text-gray-700" data-translate="email_label">Email</span>
+                        </button>
+                        
+                        <button onclick="shareViaTelegram()" class="share-btn flex flex-col items-center p-3 rounded-xl bg-cyan-50 hover:bg-cyan-100 transition-colors">
+                            <div class="w-12 h-12 bg-cyan-500 rounded-full flex items-center justify-center mb-2">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-medium text-gray-700" data-translate="telegram_label">Telegram</span>
+                        </button>
+                    </div>
+                    
+                    <button onclick="closeShareAnimation()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-xl transition-colors font-medium" data-translate="close_button">
+                        Cerrar
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(shareOverlay);
+            
+            // Animate in
+            anime({
+                targets: shareOverlay.querySelector('div'),
+                scale: [0, 1],
+                rotate: [180, 0],
+                duration: 500,
+                easing: 'easeOutBack'
+            });
+            
+            // Animate share buttons
+            anime({
+                targets: '.share-btn',
+                scale: [0, 1],
+                delay: anime.stagger(100, {start: 300}),
+                duration: 400,
+                easing: 'easeOutBack'
+            });
+            
+            // Auto close after 8 seconds
+            setTimeout(() => {
+                if (document.body.contains(shareOverlay)) {
+                    closeShareAnimation();
+                }
+            }, 8000);
+        }
+
+        function closeShareAnimation() {
+            const shareOverlay = document.querySelector('.fixed.inset-0.bg-black.bg-opacity-50');
+            if (shareOverlay) {
+                anime({
+                    targets: shareOverlay.querySelector('div'),
+                    scale: [1, 0],
+                    rotate: [0, -180],
+                    duration: 300,
+                    easing: 'easeInBack',
+                    complete: () => {
+                        document.body.removeChild(shareOverlay);
+                    }
+                });
+            }
+        }
+
+        function shareViaWhatsApp() {
+            const orderText = getOrderText();
+            const encodedText = encodeURIComponent(orderText);
+            window.open(`https://wa.me/?text=${encodedText}`, '_blank', 'noopener,noreferrer');
+            closeShareAnimation();
+        }
+
+        function shareViaEmail() {
+            const orderText = getOrderText();
+            const subject = encodeURIComponent('Pedido Karta - Karting Minilandia');
+            const body = encodeURIComponent(orderText);
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_blank', 'noopener,noreferrer');
+            closeShareAnimation();
+        }
+
+        function shareViaTelegram() {
+            const orderText = getOrderText();
+            const encodedText = encodeURIComponent(orderText);
+            window.open(`https://t.me/share/url?text=${encodedText}`, '_blank', 'noopener,noreferrer');
+            closeShareAnimation();
+        }
+
+        function getOrderText() {
+            let orderText = '🏁 PEDIDO KARTA 🏁\n\n';
+            let total = 0;
+            
+            cartItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                const currentName = translations[currentLanguage][item.key] || item.name;
+                orderText += `${currentName} x${item.quantity} - ${itemTotal.toFixed(2)}€\n`;
+            });
+            
+            orderText += `\n💰 TOTAL: ${total.toFixed(2)}€\n\n`;
+            orderText += '📍 Karting Minilandia\n';
+            orderText += '📞 +34 936 582 320\n';
+            orderText += '🌐 kartingminilandia.com';
+            
+            return orderText;
+        }
+
+        function showCartPulse() {
+            const pulse = document.getElementById('cartPulse');
+            pulse.classList.remove('hidden');
+            setTimeout(() => {
+                pulse.classList.add('hidden');
+            }, 2000);
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 px-6 py-3 rounded-lg text-white text-sm z-50 transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            anime({
+                targets: notification,
+                translateX: [100, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutCubic'
+            });
+            
+            setTimeout(() => {
+                anime({
+                    targets: notification,
+                    translateX: [0, 100],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInCubic',
+                    complete: () => {
+                        document.body.removeChild(notification);
+                    }
+                });
+            }, 3000);
+        }
+
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+
+        // Search system
+        let searchIndex = [];
+        let searchTimeout = null;
+        
+        // Build search index
+        function buildSearchIndex() {
+            searchIndex = [];
+            
+            // Get all menu items with their data
+            document.querySelectorAll('.menu-item[onclick]').forEach(item => {
+                const onclickAttr = item.getAttribute('onclick');
+                const match = onclickAttr.match(/addToCart\('([^']+)',\s*([0-9.]+)\)/);
+                
+                if (match) {
+                    const itemKey = match[1];
+                    const price = parseFloat(match[2]);
+                    const translatedName = translations[currentLanguage][itemKey] || itemKey;
+                    
+                    // Get section info
+                    const section = item.closest('section[id]');
+                    const sectionId = section ? section.id : null;
+                    const sectionName = sectionId ? translations[currentLanguage]['section_' + sectionId] || sectionId : '';
+                    
+                    searchIndex.push({
+                        key: itemKey,
+                        name: translatedName,
+                        price: price,
+                        section: sectionName,
+                        sectionId: sectionId,
+                        element: item,
+                        searchText: translatedName.toLowerCase()
+                    });
+                }
+            });
+        }
+        
+        // Handle search input
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const clearButton = document.getElementById('clearSearch');
+            
+            // Show/hide clear button
+            if (searchTerm) {
+                clearButton.classList.remove('hidden');
+            } else {
+                clearButton.classList.add('hidden');
+                hideSuggestions();
+                return;
+            }
+            
+            // Debounce search
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                performSearch(searchTerm);
+            }, 150);
+        }
+        
+        // Perform search and show suggestions
+        function performSearch(searchTerm) {
+            if (!searchTerm) {
+                hideSuggestions();
+                return;
+            }
+            
+            // Find matching items
+            const matches = searchIndex.filter(item => 
+                item.searchText.includes(searchTerm)
+            ).slice(0, 8); // Limit to 8 results
+            
+            showSuggestions(matches, searchTerm);
+        }
+        
+        // Show search suggestions
+        function showSuggestions(matches, searchTerm) {
+            const suggestionsContainer = document.getElementById('searchSuggestions');
+            const suggestionsContent = document.getElementById('suggestionsContent');
+            
+            if (matches.length === 0) {
+                suggestionsContent.innerHTML = `
+                    <div class="p-4 text-center text-gray-500">
+                        <div class="text-lg mb-2">🔍</div>
+                        <div>No se encontraron productos</div>
+                    </div>
+                `;
+            } else {
+                suggestionsContent.innerHTML = matches.map(item => `
+                    <div class="suggestion-item p-3 hover:bg-gray-50 rounded-lg cursor-pointer border-b border-gray-100 last:border-b-0" 
+                         onclick="selectSuggestion('${item.key}', ${item.price})">
+                        <div class="flex justify-between items-center">
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-800">${highlightMatch(item.name, searchTerm)}</div>
+                                <div class="text-sm text-gray-500">${item.section}</div>
+                            </div>
+                            <div class="text-lg font-bold text-blue-600">${item.price.toFixed(2)}€</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            suggestionsContainer.classList.remove('hidden');
+        }
+        
+        // Hide suggestions
+        function hideSuggestions() {
+            setTimeout(() => {
+                document.getElementById('searchSuggestions').classList.add('hidden');
+            }, 150);
+        }
+        
+        // Show suggestions when focused
+        function showSearchSuggestions() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (searchTerm) {
+                performSearch(searchTerm);
+            }
+        }
+        
+        // Hide suggestions when blurred
+        function hideSearchSuggestions() {
+            hideSuggestions();
+        }
+        
+        // Select a suggestion
+        function selectSuggestion(itemKey, price) {
+            addToCart(itemKey, price);
+            clearSearch();
+            
+            // Scroll to the item's section
+            const item = searchIndex.find(i => i.key === itemKey);
+            if (item && item.sectionId) {
+                scrollToSection(item.sectionId);
+            }
+        }
+        
+        // Highlight matching text
+        function highlightMatch(text, searchTerm) {
+            if (!searchTerm) return text;
+            
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<mark class="bg-yellow-200 px-1 rounded">$1</mark>');
+        }
+        
+        // Clear search
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const clearButton = document.getElementById('clearSearch');
+            
+            searchInput.value = '';
+            clearButton.classList.add('hidden');
+            hideSuggestions();
+            searchInput.focus();
+        }
+
+        // Share Menu Functions
+        function toggleShareMenu() {
+            const dropdown = document.getElementById('shareMenuDropdown');
+            
+            if (dropdown.classList.contains('opacity-0')) {
+                dropdown.classList.remove('opacity-0', 'invisible', 'translate-y-4');
+                dropdown.classList.add('opacity-100', 'visible', 'translate-y-0');
+            } else {
+                dropdown.classList.add('opacity-0', 'invisible', 'translate-y-4');
+                dropdown.classList.remove('opacity-100', 'visible', 'translate-y-0');
+            }
+        }
+
+        function shareMenuViaWhatsApp() {
+            const menuUrl = window.location.href;
+            const message = `🏁 ¡Echa un vistazo a la carta digital de Karta - Karting Minilandia! 🍕\n\n🏎️ Comida deliciosa mientras disfrutas del karting\n👨‍👩‍👧‍👦 Perfecto para familias y amigos\n\n📱 Ver carta: ${menuUrl}\n\n📞 Reservas: +34 936 582 320\n📍 Karting Minilandia`;
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/?text=${encodedMessage}`, '_blank', 'noopener,noreferrer');
+            toggleShareMenu();
+            showNotification('¡Compartiendo en WhatsApp!', 'success');
+        }
+
+        function shareMenuViaEmail() {
+            const menuUrl = window.location.href;
+            const subject = encodeURIComponent('🏁 Carta Digital - Karta Karting Minilandia');
+            const body = encodeURIComponent(`¡Hola!
+
+Te comparto la carta digital de Karta - Karting Minilandia. ¡Tienen comida deliciosa y es perfecto para pasar un buen rato!
+
+🏎️ Karting + Gastronomía = Diversión garantizada
+👨‍👩‍👧‍👦 Ideal para familias y grupos de amigos
+🍕 Pizzas al horno de leña, barbacoa, tapas y mucho más
+
+📱 Ver carta completa: ${menuUrl}
+
+📞 Reservas: +34 936 582 320
+🌐 Web: kartingminilandia.com
+📍 Instagram: @kartingminilandia
+
+¡Espero que te guste!`);
+            
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_blank', 'noopener,noreferrer');
+            toggleShareMenu();
+            showNotification('¡Abriendo cliente de email!', 'success');
+        }
+
+        function shareMenuViaInstagram() {
+            const menuUrl = window.location.href;
+            const message = `🏁 ¡Nueva carta digital disponible! 🍕\n\n🏎️ Karting + Gastronomía\n👨‍👩‍👧‍👦 Diversión para toda la familia\n\n📱 ${menuUrl}\n\n#KartingMinilandia #CartaDigital #Karting #Gastronomia #Familia`;
+            
+            // Copy to clipboard for Instagram stories
+            navigator.clipboard.writeText(message).then(() => {
+                // Try to open Instagram
+                window.open('https://www.instagram.com/kartingminilandia/', '_blank', 'noopener,noreferrer');
+                toggleShareMenu();
+                showNotification('¡Texto copiado! Pégalo en tu story de Instagram', 'success');
+            }).catch(() => {
+                window.open('https://www.instagram.com/kartingminilandia/', '_blank', 'noopener,noreferrer');
+                toggleShareMenu();
+                showNotification('¡Visitando Instagram!', 'success');
+            });
+        }
+
+        function copyMenuLink() {
+            const menuUrl = window.location.href;
+            navigator.clipboard.writeText(menuUrl).then(() => {
+                toggleShareMenu();
+                showNotification('¡Enlace copiado al portapapeles!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = menuUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                toggleShareMenu();
+                showNotification('¡Enlace copiado!', 'success');
+            });
+        }
+
+        // Close language dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const languageSelector = document.querySelector('#languageButton').parentElement;
+            if (!languageSelector.contains(event.target)) {
+                const dropdown = document.getElementById('languageDropdown');
+                dropdown.classList.add('opacity-0', 'invisible', 'translate-y-2');
+                dropdown.classList.remove('opacity-100', 'visible', 'translate-y-0');
+            }
+            
+            // Close share menu when clicking outside
+            const shareMenuSelector = document.querySelector('#shareMenuButton').parentElement;
+            if (!shareMenuSelector.contains(event.target)) {
+                const shareDropdown = document.getElementById('shareMenuDropdown');
+                shareDropdown.classList.add('opacity-0', 'invisible', 'translate-y-4');
+                shareDropdown.classList.remove('opacity-100', 'visible', 'translate-y-0');
+            }
+        });
+
+        // Close cart when clicking outside
+        document.addEventListener('click', function(event) {
+            const cartSidebar = document.getElementById('cartSidebar');
+            const cartButton = document.getElementById('cartButton');
+            
+            if (isCartOpen && !cartSidebar.contains(event.target) && !cartButton.contains(event.target)) {
+                toggleCart();
+            }
+        });
+
+        // Initialize animations on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    anime({
+                        targets: entry.target,
+                        opacity: [0, 1],
+                        translateY: [30, 0],
+                        duration: 800,
+                        easing: 'easeOutCubic',
+                        delay: anime.stagger(100)
+                    });
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            observer.observe(section);
+        });
+        
+        // Initialize search system
+        document.addEventListener('DOMContentLoaded', function() {
+            buildSearchIndex();
+        });
+        
+        // Build search index on page load
+        buildSearchIndex();
+        
+        // Pizza menu toggle function
+        function togglePizzaMenu() {
+            const pizzaVarieties = document.getElementById('pizzaVarieties');
+            const pizzaArrow = document.getElementById('pizzaArrow');
+            
+            if (pizzaVarieties.classList.contains('hidden')) {
+                // Show varieties
+                pizzaVarieties.classList.remove('hidden');
+                
+                // Animate arrow rotation
+                anime({
+                    targets: pizzaArrow,
+                    rotate: [0, 180],
+                    duration: 250,
+                    easing: 'easeOutBack'
+                });
+                
+                // Animate container with modern spring effect
+                anime({
+                    targets: '#pizzaVarieties',
+                    opacity: [0, 1],
+                    translateY: [-15, 0],
+                    scale: [0.95, 1],
+                    duration: 300,
+                    easing: 'easeOutBack'
+                });
+                
+                // Animate pizza items with faster stagger
+                anime({
+                    targets: '#pizzaVarieties .menu-item',
+                    opacity: [0, 1],
+                    translateY: [15, 0],
+                    scale: [0.9, 1],
+                    delay: anime.stagger(30, {start: 50}),
+                    duration: 200,
+                    easing: 'easeOutBack'
+                });
+            } else {
+                // Hide varieties with snappy animation
+                anime({
+                    targets: pizzaArrow,
+                    rotate: [180, 0],
+                    duration: 200,
+                    easing: 'easeInBack'
+                });
+                
+                anime({
+                    targets: '#pizzaVarieties .menu-item',
+                    opacity: [1, 0],
+                    translateY: [0, -10],
+                    scale: [1, 0.95],
+                    delay: anime.stagger(15, {direction: 'reverse'}),
+                    duration: 150,
+                    easing: 'easeInBack'
+                });
+                
+                anime({
+                    targets: '#pizzaVarieties',
+                    opacity: [1, 0],
+                    translateY: [0, -10],
+                    scale: [1, 0.98],
+                    duration: 200,
+                    delay: 100,
+                    easing: 'easeInBack',
+                    complete: () => {
+                        pizzaVarieties.classList.add('hidden');
+                    }
+                });
+            }
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'994307aa3383aa4b',t:'MTc2MTQwOTEwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
